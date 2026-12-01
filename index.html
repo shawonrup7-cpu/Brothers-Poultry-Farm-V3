@@ -1236,7 +1236,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 </div>
 
 <div id="vacBanner"></div>
-<div class="hint">👆 যেকোনো কার্ডে চাপ দিন — তার সামারি দেখা যাবে</div>
+<div class="hint">👆 কার্ডে চাপ দিলে সামারি দেখা যাবে</div>
 <!-- Flock -->
 <div id="dzBackup"></div>
 <div id="dzTodayCard"></div>
@@ -1334,7 +1334,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <label>কাজ শুরুর তারিখ<input id="wkStart" type="date"></label>
 <label>দৈনিক হাজিরা (৳)<input id="wkWage" type="number" min="0" step=".01" inputmode="decimal" placeholder="একদিনের মজুরি"></label>
 </div><button class="add" onclick="saveWage()">💾 সংরক্ষণ</button>
-<div class="an-note" style="margin-top:8px">কাজ শুরুর দিন থেকে আজ পর্যন্ত প্রতিদিনের হাজিরা নিজে নিজে যোগ হবে। কোনো দিন কাজ না করলে নিচে সেই দিনের হাজিরা কেটে দিন।</div></div>
+<div class="an-note" style="margin-top:8px">প্রতিদিনের হাজিরা নিজে থেকে যোগ হয়। কাজ না করলে নিচে সেই দিন কাটুন।</div></div>
 <div class="section">➕ টাকা নেওয়ার হিসাব</div>
 <div class="form"><div class="fields">
 <label>তারিখ<input id="workerDate" type="date"></label>
@@ -1356,7 +1356,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <div id="generatedPages"></div>
 <!-- লিটার বিক্রি আলাদা পেজ -->
 <section id="othersales" class="page">
-<div class="hint">💡 এখানে পাইকারি মুরগি বিক্রি ছাড়া অন্য সব হিসাব — লিটার, খুচরা মুরগি, গিফট/নিজের খাওয়া, বস্তা, ফিড। খুচরা মুরগি ও গিফটের পিস খামারের অবশিষ্ট মুরগি থেকে বাদ যাবে।</div>
+<div class="hint">💡 পাইকারি ছাড়া বাকি সব বিক্রি এখানে। খুচরা ও গিফটের পিস অবশিষ্ট মুরগি থেকে বাদ যাবে।</div>
 
 <div class="section">🪵 লিটার বিক্রি</div>
 <div class="form">
@@ -1421,7 +1421,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <div class="form">
   <div class="fields">
     <label>তারিখ<input id="os_fDate" type="date"></label>
-    <label class="kg-tot">⚖️ মোট ওজন (কেজি) — লিখলেই বস্তা নিজে আসবে<input id="os_fKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 175" oninput="kgSplit('osf')"><small class="kg-hint" id="os_fKgH"></small></label>
+    <label class="kg-tot">⚖️ মোট ওজন (কেজি) • বস্তা নিজে আসবে<input id="os_fKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 175" oninput="kgSplit('osf')"><small class="kg-hint" id="os_fKgH"></small></label>
     <label>বস্তা (সংখ্যা)<input id="os_fBags" type="number" min="0" step="1" placeholder="কত বস্তা" oninput="kgParts('osf')"></label>
     <label>আলাদা কেজি<input id="os_fLoose" type="number" min="0" step=".01" placeholder="বস্তার বাইরে কত কেজি" oninput="kgParts('osf')"></label>
     <label>প্রতি বস্তায় কত কেজি<input id="os_fBagKg" type="number" min="0" step=".01" value="50" oninput="kgBagKg('osf')"></label>
@@ -1450,7 +1450,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 </section>
 <section id="medschedule" class="page">
 <div class="ms-hero">
-  <div class="ms-hero-t"><small style="font-size:12.5px">💡 নামে চাপ দিলে "দেওয়া হয়েছে" টিক পড়ে</small></div>
+  <div class="ms-hero-t"><small style="font-size:12.5px">💡 নামে চাপ দিলে টিক পড়বে</small></div>
   <div class="ms-hero-r"><div class="ms-age">⏱️ <b id="msAge">— দিন</b></div><div class="ms-prog" id="msProg"></div></div>
 </div>
 <div class="form ms-form">
@@ -1466,13 +1466,13 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 </section>
 
 <section id="dailyfeed" class="page">
-<div class="hint">🍽️ প্রতিদিন কত খাবার দিচ্ছেন তার হিসাব এখানে রাখুন। এই হিসাব থেকেই ড্যাশবোর্ডের FCR মডালে ফিড অনুযায়ী মুরগির দরকারি ওজন বের হবে।</div>
+<div class="hint">🍽️ প্রতিদিনের খাবারের হিসাব রাখুন। ড্যাশবোর্ডের FCR এই হিসাব থেকেই হয়।</div>
 <div class="section">🍽️ দৈনিক খাবার যোগ করুন</div>
 <div class="form">
   <div class="fields">
     <label>তারিখ<input id="dfDate" type="date" oninput="dfLive()"></label>
     <label>ফিডের নাম<select id="dfName" class="fsel"><option value="">— ফিড বেছে নিন —</option><option>প্রি-স্টাটার</option><option>স্টাটার</option><option>গ্রোয়ার</option><option>ফিনিশার</option></select></label>
-    <label class="kg-tot">⚖️ মোট ওজন (কেজি) — লিখলেই বস্তা নিজে আসবে<input id="dfKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 175" oninput="kgSplit('df')"><small class="kg-hint" id="dfKgH"></small></label>
+    <label class="kg-tot">⚖️ মোট ওজন (কেজি) • বস্তা নিজে আসবে<input id="dfKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 175" oninput="kgSplit('df')"><small class="kg-hint" id="dfKgH"></small></label>
     <label>বস্তা (সংখ্যা)<input id="dfBags" type="number" min="0" step="1" placeholder="কত বস্তা" oninput="kgParts('df')"></label>
     <label>আলাদা কেজি<input id="dfLoose" type="number" min="0" step=".01" placeholder="বস্তার বাইরে কত কেজি" oninput="kgParts('df')"></label>
     <label>প্রতি বস্তায় কত কেজি<input id="dfBagKg" type="number" min="0" step=".01" value="50" oninput="kgBagKg('df')"></label>
@@ -1506,7 +1506,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
  <div id="anGrowth" style="margin-top:12px"></div>
  <div class="wrap" style="margin-top:10px"><table><thead><tr><th>তারিখ</th><th>বয়স</th><th>মুরগি</th><th>গড় ওজন</th><th>স্ট্যান্ডার্ডের তুলনায়</th><th></th></tr></thead><tbody id="anWTable"></tbody></table></div>
  <details class="an-det"><summary>স্ট্যান্ডার্ড ওজন বদলান (গ্রামে)</summary>
-  <div class="an-note">এগুলো Rose মুরগির স্ট্যান্ডার্ড ওজন (গ্রামে)। আপনার Rose-এর নিজস্ব চার্ট থাকলে নিচের ঘরগুলোতে সেই মান বসিয়ে নিন।</div>
+  <div class="an-note">Rose মুরগির স্ট্যান্ডার্ড ওজন (গ্রামে)। নিজের চার্ট থাকলে বদলে নিন।</div>
   <div class="an-std" id="anStd"></div>
   <button class="an-btn" type="button" onclick="anResetStd()">↩️ আগের মানে ফিরুন</button>
  </details>
@@ -1539,8 +1539,8 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 
 <div class="form an-box">
  <div class="an-title">🌾 ফিড কতদিন চলবে</div>
- <label class="an-inl">প্রতি বস্তায় কত কেজি (ফিড কেনার হিসাবের জন্য)<input id="anBagKg" type="number" min="1" step=".5" oninput="anSaveSet()"></label>
- <label class="an-inl">ফিডের দাম প্রতি কেজি (৳) — প্রতি মুরগির খরচ হিসাবের জন্য<input id="anFeedKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 62" oninput="anSaveSet()"></label>
+ <label class="an-inl">প্রতি বস্তায় কত কেজি<input id="anBagKg" type="number" min="1" step=".5" oninput="anSaveSet()"></label>
+ <label class="an-inl">ফিডের দাম প্রতি কেজি (৳)<input id="anFeedKg" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 62" oninput="anSaveSet()"></label>
  <div id="anStock"></div>
 </div>
 
@@ -1585,7 +1585,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <div class="hint" id="vacInfo"></div>
 <div id="vacList"></div>
 <div id="vacNotifBox"></div>
-<div class="hint">🔔 সময় হলে অ্যাপ খোলার সাথে সাথে ওয়ার্নিং আসবে, ড্যাশবোর্ডে লাল/হলুদ সতর্কতা দেখাবে এবং ভ্যাকসিন বাটনে লাল সংখ্যা জ্বলবে। ভ্যাকসিন দিলে "✅ দেওয়া হয়েছে" চাপুন — কার্ড সবুজ হয়ে টিক পড়বে।</div>
+<div class="hint">🔔 সময় হলে অ্যাপ খুললেই সতর্কতা আসবে। টিকা দিলে "✅ দেওয়া হয়েছে" চাপুন।</div>
 </section>
 
 <section id="disease" class="page">
@@ -1632,5 +1632,5 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <section id="batches" class="page"><div class="section">🗂️ সব ব্যাচের হিসাব</div><div id="batchesList"></div></section>
 
 </main>
-<script src="app.js?v=97" onerror="(function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1a0b0b;color:#ffd9d9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.7 sans-serif';d.innerHTML='<div style=&quot;font-size:42px&quot;>⚠️</div>app.js ফাইল পাওয়া যাচ্ছে না।<br>GitHub-এ index.html-এর পাশেই <b>app.js</b> নামে ফাইলটি আপলোড করুন (নাম ঠিক এই বানানে), তারপর পেজ রিলোড করুন।';document.body.appendChild(d);var s=document.getElementById('splash');if(s)s.remove()})()"></script>
+<script src="app.js?v=99" onerror="(function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1a0b0b;color:#ffd9d9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.7 sans-serif';d.innerHTML='<div style=&quot;font-size:42px&quot;>⚠️</div>app.js ফাইল পাওয়া যাচ্ছে না।<br>GitHub-এ index.html-এর পাশেই <b>app.js</b> নামে ফাইলটি আপলোড করুন (নাম ঠিক এই বানানে), তারপর পেজ রিলোড করুন।';document.body.appendChild(d);var s=document.getElementById('splash');if(s)s.remove()})()"></script>
 </body></html>
