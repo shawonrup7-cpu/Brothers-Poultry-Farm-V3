@@ -2559,7 +2559,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v101";
+window.APP_VERSION="v103";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3052,7 +3052,7 @@ function heroW(){
   let age=days(),w=anW0(),std=stdAt(age)/1000;
   if(!(w&&w.w>0)||!(std>0)||age<1){el.innerHTML="";el.style.display="none";return}
   let r=w.w/std,c=r>=0.97?"g":r>=0.9?"y":"r",g=Math.round(w.w*1000);
-  el.style.display="";el.innerHTML='<em>⚖️ ওজন</em><b class="hw-'+c+'">'+en(bn(g))+' গ্রাম</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>'+(function(){let lv=+livePcs()||0;return lv>0?'<small class="hw-t">⚖️ <b>'+en(bn(Math.round(w.w*lv)))+' কেজি</b></small>':''})();
+  el.style.display="";el.innerHTML='<b class="hw-'+c+'">'+en(bn(g))+' গ্রাম'+(function(){let lv=+livePcs()||0;return lv>0?' <span class="hw-t">• '+en(bn(Math.round(w.w*lv)))+' কেজি</span>':''})()+'</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>';
  }catch(e){el.innerHTML="";el.style.display="none"}
 }
 const _rHW=window.render;
@@ -3070,7 +3070,7 @@ try{renderAnExtra()}catch(e){console.error(e)}
   (state.sales||[]).forEach(r=>{wh+=+r.weight||0});
   ((state.otherSales&&state.otherSales.chicken)||[]).forEach(r=>{if(+r.pcs>0)rt+=+r.qty||0});
   let live=livePcs();
-  el.innerHTML=`<span>🐔 অবশিষ্ট <b>${fmt(live,0)}</b> টি</span><i>•</i><span>⚖️ বিক্রি <b>${fmt(wh+rt)}</b> কেজি</span>`;
+  el.innerHTML=`<span class="hh-rem"><b>${fmt(live,0)}</b></span>`+((wh+rt)>0?`<i>•</i><span>⚖️ বিক্রি <b>${fmt(wh+rt)}</b> কেজি</span>`:"");
  }
  const r0=window.render;
  window.render=function(){const x=r0.apply(this,arguments);try{upd()}catch(e){}return x};
