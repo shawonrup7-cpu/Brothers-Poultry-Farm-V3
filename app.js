@@ -395,7 +395,7 @@ function fcrRows(){
   {l:"মোট ওজন (বিক্রি + খামারে আনুমানিক)",v:fmt(f.tw)+" কেজি"},
   {l:"টার্গেট FCR",v:f.tg.toFixed(2)},
   {l:"মোট জীবিত মুরগি",v:fmt(f.birds,0)+" টি"},
-  {l:"প্রতি মুরগি দরকারি গড় ওজন (ফিড ÷ মুরগি ÷ "+f.tg.toFixed(2)+")",v:f.birds?pn.toFixed(2)+" কেজি":"—"},
+  {l:"প্রতি মুরগি দরকারি গড় ওজন",v:f.birds?pn.toFixed(2)+" কেজি":"—"},
   {l:"বর্তমান প্রতি মুরগি গড় ওজন",v:pw?pw.toFixed(2)+" কেজি":"—"},
   {t:f.fcr?(f.fcr<=f.tg?"profit":"loss"):"tot",l:"বাস্তব FCR (ফিড ÷ মোট ওজন)",v:f.fcr?f.fcr.toFixed(2):"—"}
  ];
@@ -1418,7 +1418,7 @@ function dfStock(fed){
  let row=(n,b,f,tot)=>{let r=b-f;return '<div class="fd-r'+(tot?' fd-tot':'')+'"><div class="fd-rn">'+(tot?'মোট':esc(n))+'</div><div class="fd-c"><span>কেনা</span>'+cell(b)+'</div><div class="fd-c"><span>খাওয়ানো</span>'+cell(f)+'</div><div class="fd-c '+(r<0?"fd-neg":"fd-pos")+'"><span>বাকি</span>'+(r<0?'<b>−'+fmt(-r)+' কেজি</b><small>'+fmt(-r/bk,1)+' বস্তা কম</small>':cell(r))+'</div></div>'};
  let rows=names.map(n=>{let b=buy[n]||0,f=fed[n]||0;tb+=b;tf+=f;return row(n,b,f)}).join("");
  let tr=tb-tf;
- box.innerHTML='<div class="fd-h">🌾 ফিড কেনা − খাওয়ানো = বাকি</div>'+rows+(names.length>1?row("",tb,tf,true):"")+
+ box.innerHTML='<div class="fd-h">🌾 ফিডের হিসাব</div>'+rows+(names.length>1?row("",tb,tf,true):"")+
   '<div class="fd-n">কেনা ফিড "ফিড হিসাব" পেজ থেকে, প্রতি বস্তা '+fmt(bk)+' কেজি ধরে।'+(tr<0?' ⚠️ বাকি মাইনাস মানে কেনার চেয়ে বেশি খাওয়ানো লেখা হয়েছে — কেনা বা নাম মিলিয়ে দেখুন।':'')+'</div>';
 }
 function renderDailyFeed(){
@@ -1762,7 +1762,7 @@ function renderProfit(){
  let h='<div class="pa-grid">'+
   card("মোট খরচ",tk(cost),"#fbbf24")+card("মোট আয়",tk(inc),"#3ddc84")+
   card(net>=0?"এখন পর্যন্ত নিট লাভ":"এখনও ক্ষতিতে",(net<0?"−":"")+tk(Math.abs(net)),net>=0?"#3ddc84":"#ff7070")+
-  card("প্রতি জীবিত মুরগিতে খরচ",tk(cost/Math.max(1,chicks-dead)),"","মোট খরচ ÷ "+bn(Math.max(0,chicks-dead))+" জীবিত (মৃত বাদ: "+bn(dead)+")")+'</div>';
+  card("প্রতি জীবিত মুরগিতে খরচ",tk(cost/Math.max(1,chicks-dead)),"","")+'</div>';
  // ব্রেক-ইভেন
  if(live>0&&state.startDate){
   let need=Math.max(0,-net);
@@ -1780,7 +1780,7 @@ function renderProfit(){
    card(harv>0?"গড় বিক্রির দর":"আপনার দেওয়া দর","৳"+fb(avgRate,1),"#7fd1ff",harv>0?"এ পর্যন্ত বিক্রি থেকে":"\"কবে বিক্রি করলে\" অংশ থেকে")+
    card("উৎপাদন খরচ","৳"+fb(pk2,1),"#fbbf24","প্রতি কেজি মাংসে")+
    card(pp>=0?"কেজিতে লাভ":"কেজিতে ক্ষতি",(pp<0?"−":"")+"৳"+fb(Math.abs(pp),1),pp>=0?"#3ddc84":"#ff7070",pp>=0?"দর "+fb(pp,1)+" টাকা কমলেও শূন্য":"দর আরও "+fb(-pp,1)+" টাকা বাড়লে শূন্য")+
-   card("মোট ওজনে প্রভাব",(pp<0?"−":"")+"৳"+fb(Math.abs(pp*allKg),0),pp>=0?"#3ddc84":"#ff7070","কেজিপ্রতি ফারাক × "+fb(allKg,0)+" কেজি")+'</div>';
+   card("মোট ওজনে প্রভাব",(pp<0?"−":"")+"৳"+fb(Math.abs(pp*allKg),0),pp>=0?"#3ddc84":"#ff7070","")+'</div>';
  }
  // দর কমলে-বাড়লে অবশিষ্ট মুরগি বিক্রির পর শেষ লাভ
  if(live>0&&estKg>0&&state.startDate){
@@ -1805,7 +1805,7 @@ function renderProfit(){
   card("মৃত্যুহার",fb(md,1)+"%",md>5?"#ff7070":"#3ddc84","স্বাভাবিক ৫% এর নিচে")+
   card("FCR",f.fcr?f.fcr.toFixed(2):"—",f.fcr?(f.fcr<=f.tg?"#3ddc84":"#ff7070"):"","টার্গেট "+f.tg.toFixed(2))+
   card("প্রতি মুরগি দৈনিক ফিড",pb?fb(pb,0)+" গ্রাম":"—","","গড়, বয়স "+bn(ag)+" দিন")+
-  card("ফিড খরচ প্রতি কেজি মাংসে",allKg>0&&total("feed")>0?"৳"+fb(total("feed")/allKg,1):"—","","ফিডের টাকা ÷ মোট ওজন")+'</div>';
+  card("ফিড খরচ প্রতি কেজি মাংসে",allKg>0&&total("feed")>0?"৳"+fb(total("feed")/allKg,1):"—","","")+'</div>';
  el.innerHTML=h;
 }
 
@@ -2559,7 +2559,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v99";
+window.APP_VERSION="v101";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -2991,7 +2991,7 @@ function renderEpef(){
  el.innerHTML='<div class="epef-big" style="color:'+lv[1]+'"><b>'+Math.round(ep)+'</b><span>'+lv[0]+'</span></div>'+
   '<div class="epef-scale"><i style="left:'+Math.max(0,Math.min(100,(ep-150)/250*100))+'%"></i></div><div class="epef-lab"><span>১৫০</span><span>২৫০</span><span>৩০০</span><span>৩৫০+</span></div>'+
   row("বাঁচার হার",sv.toFixed(1)+"%")+row("গড় ওজন",aw.toFixed(2)+" কেজি"+(f.est?" (আনুমানিক)":""))+row("বয়স",bn(age)+" দিন")+row("FCR",f.fcr.toFixed(2))+
-  '<div class="an-note">ব্যাচের মান (EPEF) = বাঁচার হার% × গড় ওজন(কেজি) × ১০০ ÷ (বয়স × FCR)। যত বেশি তত ভালো: ৩৫০+ চমৎকার, ৩০০–৩৪৯ ভালো, ২৫০–২৯৯ মোটামুটি, ২৫০ এর নিচে দুর্বল। ব্যাচ চলছে, তাই আজকের হিসাবে। এটা বিভিন্ন ব্যাচ মেলাতে কাজে লাগে।</div>';
+  '<div class="an-note">ব্যাচের মান (EPEF) যত বেশি তত ভালো: ৩৫০+ চমৎকার, ৩০০–৩৪৯ ভালো, ২৫০–২৯৯ মোটামুটি, ২৫০ এর নিচে দুর্বল। ব্যাচ চলছে, তাই আজকের হিসাবে। এটা বিভিন্ন ব্যাচ মেলাতে কাজে লাগে।</div>';
 }
 function renderBuyers(){
  let el=$a("anBuyers");if(!el)return;
@@ -3024,7 +3024,7 @@ function renderCostWk(){
  if(full.length>=2){let l=full[full.length-1],p=full[full.length-2];if(p.inc>0&&l.inc>p.inc*1.25)note='<div class="an-alert info"><b>⚠️ '+bn(l.w)+'ম সপ্তাহে প্রতি মুরগির খরচ আগের সপ্তাহের চেয়ে অনেক বেড়েছে</b> (৳'+fb(l.inc,1)+' বনাম ৳'+fb(p.inc,1)+') — ফিড, ওষুধ বা অন্য বড় খরচ দেখুন।</div>'}
  let h=note+'<div class="an-proj"><table><thead><tr><th>সপ্তাহ</th><th>সেই সপ্তাহে খরচ</th><th>প্রতি মুরগিতে বাড়ল</th><th>প্রতি মুরগিতে জমা (বাচ্চা সহ)</th></tr></thead><tbody>';
  rows.forEach(r=>{h+='<tr><td>'+bn(r.w)+'ম'+(r.part?' <small>('+bn(r.days)+' দিন)</small>':'')+'</td><td>'+tk(r.wc)+'</td><td>৳'+fb(r.inc,1)+'</td><td><b>৳'+fb(r.per,1)+'</b></td></tr>'});
- h+='</tbody></table></div><div class="an-note">প্রতি মুরগি = মোট খরচ ÷ বেঁচে থাকা মুরগি।</div>';
+ h+='</tbody></table></div>';
  el.innerHTML=h;
 }
 var _anJSig="";
@@ -3052,7 +3052,7 @@ function heroW(){
   let age=days(),w=anW0(),std=stdAt(age)/1000;
   if(!(w&&w.w>0)||!(std>0)||age<1){el.innerHTML="";el.style.display="none";return}
   let r=w.w/std,c=r>=0.97?"g":r>=0.9?"y":"r",g=Math.round(w.w*1000);
-  el.style.display="";el.innerHTML='<em>⚖️ ওজন</em><b class="hw-'+c+'">'+en(bn(g))+' গ্রাম</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>';
+  el.style.display="";el.innerHTML='<em>⚖️ ওজন</em><b class="hw-'+c+'">'+en(bn(g))+' গ্রাম</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>'+(function(){let lv=+livePcs()||0;return lv>0?'<small class="hw-t">⚖️ <b>'+en(bn(Math.round(w.w*lv)))+' কেজি</b></small>':''})();
  }catch(e){el.innerHTML="";el.style.display="none"}
 }
 const _rHW=window.render;
@@ -3517,7 +3517,7 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   box.innerHTML='<div class="md-h"><span>📋 কেনা মেডিসিন <i>'+bn((state.medicine||[]).length)+'টি</i></span><button type="button" onclick="mdAll('+(!allOpen)+')">'+(allOpen?"সব বন্ধ":"সব খুলুন")+'</button></div>'+
   L.map(x=>{const op=!!window._mdOpen[x.g],pc=L.tot?Math.round(x.c/L.tot*100):0;
    return '<div class="md-g md-'+x.g+(op?" open":"")+'"><div class="md-gh" onclick="mdToggle(\''+x.g+'\')"><div class="md-gt"><b>'+MED_GROUPS[x.g]+'</b><span>'+bn(x.rows.length)+'টি • '+bn(pc)+'%</span></div><div class="md-gv"><b>'+money(x.c)+'</b><i>'+(op?"▲":"▼")+'</i></div></div><div class="md-gbar"><u style="width:'+pc+'%"></u></div>'+
-   (op?'<div class="md-gb">'+x.rows.map(e=>'<div class="md-r"><div class="md-rl"><b>'+esc(e.nm)+'</b>'+(e.gen&&e.gen.toLowerCase()!==e.nm.toLowerCase()?'<small>'+esc(e.gen)+'</small>':'')+'<span>'+fd(e.r.date)+' • '+fmt(+e.r.qty||0)+' × '+money(e.r.rate)+'</span></div><div class="md-rv"><b>'+money(e.c)+'</b><div><button type="button" class="md-e" onclick="openEdit(\'medicine\','+e.i+')">✏️</button><button type="button" class="md-d" onclick="del(\'medicine\','+e.i+')">🗑️</button></div></div></div>').join("")+'</div>':'')+'</div>'}).join("");
+   (op?'<div class="md-gb">'+x.rows.map(e=>'<div class="md-r"><div class="md-rl"><b>'+esc(e.nm)+'</b>'+(e.gen&&e.gen.toLowerCase()!==e.nm.toLowerCase()?'<small>'+esc(e.gen)+'</small>':'')+'<span>'+fd(e.r.date)+'</span></div><div class="md-rv"><b>'+money(e.c)+'</b><div><button type="button" class="md-e" onclick="openEdit(\'medicine\','+e.i+')">✏️</button><button type="button" class="md-d" onclick="del(\'medicine\','+e.i+')">🗑️</button></div></div></div>').join("")+'</div>':'')+'</div>'}).join("");
  }
  function totalLine(){
   const q=document.getElementById("medicineQty"),r=document.getElementById("medicineRate");if(!q||!r)return;

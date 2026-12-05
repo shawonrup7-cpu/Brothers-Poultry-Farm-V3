@@ -1155,6 +1155,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 #osMini>.card:last-child>div:first-child{font-size:12px!important}
 #osMini>.card:last-child>div:last-child{font-size:17px!important}
 </style>
+<style>.hw-t{display:block;margin-top:3px;font-size:11.5px!important;opacity:.95}.hw-t b{color:#fbbf24}</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -1255,7 +1256,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <div class="section">🎯 ওজন ও FCR</div>
 <div class="grid">
   <div onclick="openAvgWeight()" class="card metric m-green"><div class="ico-wrap" style="background:linear-gradient(135deg,#1aad6e,#0d8050)"><div class="ico">⚖️</div></div><div class="lab">মুরগির গড় ওজন</div><div class="val" id="kAvgW">—</div></div>
-  <div onclick="openPage('fcr')" class="card metric m-blue"><div class="ico-wrap" style="background:linear-gradient(135deg,#3d8bff,#1a5fff)"><div class="ico">🎯</div></div><div class="lab">FCR (ফিড ÷ ওজন)</div><div class="val" id="kFcr">—</div></div>
+  <div onclick="openPage('fcr')" class="card metric m-blue"><div class="ico-wrap" style="background:linear-gradient(135deg,#3d8bff,#1a5fff)"><div class="ico">🎯</div></div><div class="lab">FCR</div><div class="val" id="kFcr">—</div></div>
 </div>
 
 <!-- Expenses -->
@@ -1526,7 +1527,7 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <div class="form an-box" id="anFcrBox"><div class="an-title">🎯 FCR হিসাব</div>
 <div class="pa-sub" style="margin:14px 0 6px">🤖 অ্যাপের তথ্য থেকে স্বয়ংক্রিয় FCR</div>
 <div>
-<div class="an-note" style="margin:0 0 8px">FCR = মোট খাওয়ানো ফিড (কেজি) ÷ মোট মুরগির ওজন (কেজি)। যত কম, তত ভালো।</div>
+<div class="an-note" style="margin:0 0 8px">FCR যত কম, তত ভালো।</div>
 <div class="fields">
 <label>টার্গেট FCR<input id="fcTarget" type="number" min="0" step=".01" inputmode="decimal" oninput="fcAutoIn()"></label>
 <label>খামারে থাকা মুরগির আনুমানিক গড় ওজন (কেজি)<input id="fcLive" type="number" min="0" step=".01" inputmode="decimal" placeholder="যেমন: 1.2" oninput="fcAutoIn()"></label>
@@ -1632,5 +1633,5 @@ tbody tr{transition:background .2s}tbody tr:hover td{background:#3ddc8410}
 <section id="batches" class="page"><div class="section">🗂️ সব ব্যাচের হিসাব</div><div id="batchesList"></div></section>
 
 </main>
-<script src="app.js?v=99" onerror="(function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1a0b0b;color:#ffd9d9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.7 sans-serif';d.innerHTML='<div style=&quot;font-size:42px&quot;>⚠️</div>app.js ফাইল পাওয়া যাচ্ছে না।<br>GitHub-এ index.html-এর পাশেই <b>app.js</b> নামে ফাইলটি আপলোড করুন (নাম ঠিক এই বানানে), তারপর পেজ রিলোড করুন।';document.body.appendChild(d);var s=document.getElementById('splash');if(s)s.remove()})()"></script>
+<script src="app.js?v=101" onerror="(function(){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#1a0b0b;color:#ffd9d9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 18px/1.7 sans-serif';d.innerHTML='<div style=&quot;font-size:42px&quot;>⚠️</div>app.js ফাইল পাওয়া যাচ্ছে না।<br>GitHub-এ index.html-এর পাশেই <b>app.js</b> নামে ফাইলটি আপলোড করুন (নাম ঠিক এই বানানে), তারপর পেজ রিলোড করুন।';document.body.appendChild(d);var s=document.getElementById('splash');if(s)s.remove()})()"></script>
 </body></html>
