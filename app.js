@@ -2559,7 +2559,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v107";
+window.APP_VERSION="v108";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3797,5 +3797,8 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   document.head.appendChild(st);
  }
  setup();
- const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{setup();draw()}catch(e){console.error(e)}return x};
+ function safe(){try{setup();draw()}catch(e){console.error(e);const h=el("dcHost");if(h)h.innerHTML='<div class="hint">⚠️ তুলনা দেখাতে সমস্যা: '+esc(String(e&&e.message||e))+'</div>'}}
+ const r0=window.render;window.render=function(){let x;try{x=r0.apply(this,arguments)}finally{safe()}return x};
+ const g0=window.go;window.go=function(id){const x=g0.apply(this,arguments);if(id==="daycmp")safe();return x};
+ window.addEventListener("load",safe);
 })();
