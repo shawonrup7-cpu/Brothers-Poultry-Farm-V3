@@ -1515,7 +1515,7 @@ makePages();
  });
 })();
 window.expJump=function(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
-const navItems=[["dashboard","🏠 ড্যাশবোর্ড"],["medschedule","💊 মেডিসিন শিডিউল"],["dailyfeed","🍽️ দৈনিক খাবার"],["analysis","📈 বিশ্লেষণ"],["farm","🐣 বাচ্চা ও মৃত"],["other","🧾 বিভিন্ন খরচ"],["vaccine","💉 ভ্যাকসিন"],["disease","🩺 রোগ ও প্রতিকার"],["feed","🌾 ফিড"],["medicine","💊 মেডিসিন"],["notes","📝 নোট"],["stock","📦 স্টক"],["workers","👷 কর্মচারী"],["customers","👥 ক্রেতা"],["sales","💰 বিক্রি"],["othersales","🛒 অন্যান্য বিক্রি"],["report","📑 রিপোর্ট"],["batchcmp","📊 ব্যাচ তুলনা"],["batches","🗂️ সব ব্যাচ"]];
+const navItems=[["dashboard","🏠 ড্যাশবোর্ড"],["medschedule","💊 মেডিসিন শিডিউল"],["dailyfeed","🍽️ দৈনিক খাবার"],["analysis","📈 বিশ্লেষণ"],["farm","🐣 বাচ্চা ও মৃত"],["other","🧾 বিভিন্ন খরচ"],["vaccine","💉 ভ্যাকসিন"],["disease","🩺 রোগ ও প্রতিকার"],["feed","🌾 ফিড"],["medicine","💊 মেডিসিন"],["notes","📝 নোট"],["stock","📦 স্টক"],["workers","👷 কর্মচারী"],["customers","👥 ক্রেতা"],["sales","💰 বিক্রি"],["othersales","🛒 অন্যান্য বিক্রি"],["report","📑 রিপোর্ট"],["batchcmp","📊 ব্যাচ তুলনা"],["daycmp","📆 দিনভিত্তিক তুলনা"],["batches","🗂️ সব ব্যাচ"]];
 const navColors={disease:"linear-gradient(135deg,#e11d48,#9f1239)",fcr:"linear-gradient(135deg,#3d8bff,#1a5fff)",batchcmp:"linear-gradient(135deg,#8b5cf6,#6d28d9)",analysis:"linear-gradient(135deg,#0ea5e9,#0369a1)",dashboard:"linear-gradient(135deg,#6366f1,#4f46e5)",farm:"linear-gradient(135deg,#f59e0b,#d97706)",deaths:"linear-gradient(135deg,#ef4444,#b91c1c)",feed:"linear-gradient(135deg,#84cc16,#4d7c0f)",medicine:"linear-gradient(135deg,#a855f7,#7e22ce)",workers:"linear-gradient(135deg,#06b6d4,#0e7490)",other:"linear-gradient(135deg,#f97316,#c2410c)",litter:"linear-gradient(135deg,#a78bfa,#6d28d9)",rent:"linear-gradient(135deg,#14b8a6,#0f766e)",sales:"linear-gradient(135deg,#22c55e,#15803d)",othersales:"linear-gradient(135deg,#f43f5e,#be123c)",customers:"linear-gradient(135deg,#3b82f6,#1d4ed8)",medschedule:"linear-gradient(135deg,#ec4899,#9d174d)",dailyfeed:"linear-gradient(135deg,#f59e0b,#b45309)",vaccine:"linear-gradient(135deg,#22d3ee,#0891b2)",notes:"linear-gradient(135deg,#eab308,#a16207)",report:"linear-gradient(135deg,#0ea5e9,#0369a1)",batches:"linear-gradient(135deg,#8b5cf6,#6d28d9)"};
 const navBtn=(x,i)=>{
   const grad=navColors[x[0]]||"linear-gradient(135deg,#1aad6e,#0d8050)";
@@ -2559,7 +2559,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v105";
+window.APP_VERSION="v107";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -2577,7 +2577,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.s
 
 // ══════ ✨ গ্রাফিক্স: পেজ ব্যানার ও ড্যাশবোর্ডের দৃশ্য ══════
 (function(){
- const SUB={farm:"বাচ্চা আসা, দাম আর মৃত্যুর হিসাব",feed:"ফিড কেনা ও খরচ",medicine:"মেডিসিনের খরচ",workers:"দৈনিক হাজিরা, প্রাপ্য ও নেওয়া টাকা",other:"বিভিন্ন খরচ, কাঠের গুড়া ও পরিবহন ভাড়া",litter:"কাঠের গুড়ার খরচ",rent:"পরিবহন ভাড়া",sales:"মুরগি বিক্রি ও বাকি",othersales:"লিটার, খুচরা, বস্তা ও ফিড বিক্রি",customers:"ক্রেতাভিত্তিক হিসাব",medschedule:"রোজকার ওষুধের সময়সূচি",dailyfeed:"প্রতিদিন কত খাবার",stock:"ফিড আসা ও নেওয়ার হিসাব",notes:"দরকারি নোট",vaccine:"টিকার সময়সূচি",analysis:"ওজন, ফিড আর লাভের হিসাব",batchcmp:"পুরনো ব্যাচের সাথে তুলনা",fcr:"স্বয়ংক্রিয় হিসাব + নিজের মতো করে হিসাব",report:"PDF ও Excel রিপোর্ট",batches:"সব ব্যাচ একনজরে"};
+ const SUB={farm:"বাচ্চা আসা, দাম আর মৃত্যুর হিসাব",feed:"ফিড কেনা ও খরচ",medicine:"মেডিসিনের খরচ",workers:"দৈনিক হাজিরা, প্রাপ্য ও নেওয়া টাকা",other:"বিভিন্ন খরচ, কাঠের গুড়া ও পরিবহন ভাড়া",litter:"কাঠের গুড়ার খরচ",rent:"পরিবহন ভাড়া",sales:"মুরগি বিক্রি ও বাকি",othersales:"লিটার, খুচরা, বস্তা ও ফিড বিক্রি",customers:"ক্রেতাভিত্তিক হিসাব",medschedule:"রোজকার ওষুধের সময়সূচি",dailyfeed:"প্রতিদিন কত খাবার",stock:"ফিড আসা ও নেওয়ার হিসাব",notes:"দরকারি নোট",vaccine:"টিকার সময়সূচি",analysis:"ওজন, ফিড আর লাভের হিসাব",batchcmp:"পুরনো ব্যাচের সাথে তুলনা",daycmp:"একই দিনে ৩ ব্যাচের ওজন, খাবার ও মৃত্যু",fcr:"স্বয়ংক্রিয় হিসাব + নিজের মতো করে হিসাব",report:"PDF ও Excel রিপোর্ট",batches:"সব ব্যাচ একনজরে"};
  const FALL=["#1aad6e","#0d8050"];
  function grad(id){const g=(typeof navColors!=="undefined"&&navColors[id])||"";const m=g.match(/#[0-9a-fA-F]{3,8}/g);return m&&m.length>=2?m:FALL}
  function banners(){
@@ -3640,4 +3640,162 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  };
  const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{draw()}catch(e){console.error(e)}return x};
  try{draw()}catch(e){console.error(e)}
+})();
+
+/* ══════ ছবি বদলানো ══════ */
+(function(){
+ const K="bpfPhotoV1";
+ function get(){try{return localStorage.getItem(K)||""}catch(e){return ""}}
+ function apply(){
+  const u=get();
+  const im=document.querySelector(".hh-photo img");
+  if(!im)return;
+  if(!im.dataset.orig)im.dataset.orig=im.getAttribute("src");
+  im.src=u||im.dataset.orig;
+  let st=document.getElementById("navPhoto2");
+  if(!u){if(st)st.remove();return}
+  if(!st){st=document.createElement("style");st.id="navPhoto2";document.head.appendChild(st)}
+  st.textContent='.nav-top2 .nav-dash{background:linear-gradient(90deg,rgba(8,30,55,.88) 0%,rgba(8,30,55,.62) 38%,rgba(8,30,55,.05) 68%),url("'+u+'") 50% 30%/cover no-repeat!important}';
+ }
+ function setup(){
+  const box=document.querySelector(".hh-photo");
+  if(!box||box.dataset.pc)return;
+  box.dataset.pc="1";box.style.position="relative";
+  box.insertAdjacentHTML("beforeend",'<button type="button" class="pc-b" id="pcPick">📷</button><button type="button" class="pc-b pc-r" id="pcReset" style="display:none">↺</button><input type="file" accept="image/*" id="pcFile" style="display:none">');
+  const f=box.querySelector("#pcFile"),r=box.querySelector("#pcReset");
+  box.querySelector("#pcPick").onclick=e=>{e.stopPropagation();f.click()};
+  r.onclick=async e=>{e.stopPropagation();if(!await askConfirm("আগের ছবি ফেরত আনবেন?"))return;try{localStorage.removeItem(K)}catch(_){}apply();sync();showToast("✅ আগের ছবি ফেরত এসেছে")};
+  f.onchange=()=>{
+   const file=f.files&&f.files[0];if(!file)return;
+   const img=new Image(),url=URL.createObjectURL(file);
+   img.onload=()=>{
+    const m=900,s=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    try{localStorage.setItem(K,c.toDataURL("image/jpeg",.8))}catch(e){showToast("⚠️ ছবি সেভ হয়নি, ছোট ছবি দিন");return}
+    apply();sync();showToast("✅ ছবি বদলেছে");f.value="";
+   };
+   img.onerror=()=>showToast("⚠️ ছবি খোলা যায়নি");
+   img.src=url;
+  };
+  sync();
+ }
+ function sync(){const r=document.getElementById("pcReset");if(r)r.style.display=get()?"":"none"}
+ function upd(){setup();apply()}
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{upd()}catch(e){}return x};
+ window.addEventListener("load",()=>{try{upd()}catch(e){}});
+})();
+
+
+/* ══════ 📆 দিনভিত্তিক ৩ ব্যাচ তুলনা ══════ */
+(function(){
+ const BN="০১২৩৪৫৬৭৮৯",bn=s=>String(s).replace(/\d/g,d=>BN[d]);
+ const f=(n,d)=>Number(n).toLocaleString("bn-BD",{maximumFractionDigits:d===undefined?0:d});
+ const el=id=>document.getElementById(id);
+ const COL=["#3ddc84","#fbbf24","#60a5fa"];
+ let DAY=null;
+ const ageOf=(b,ds)=>{if(!b.startDate||!ds)return null;return Math.round((new Date(ds+"T00:00:00")-new Date(b.startDate+"T00:00:00"))/86400000)};
+ const S=(a,fn)=>(a||[]).reduce((s,r)=>s+(+fn(r)||0),0);
+ const kgOf=r=>(+r.bags||0)*(+r.bagKg||0)+(+r.loose||0);
+ function pick(){
+  const all=(store.batches||[]).filter(b=>b.startDate&&(+b.chicks||0)>0).slice().sort((x,y)=>String(x.startDate).localeCompare(String(y.startDate)));
+  let i=all.findIndex(b=>b.id===state.id);
+  if(i<0)return [];
+  return all.slice(Math.max(0,i-2),i+1).reverse();
+ }
+ function wAt(b,n){
+  let best=null;
+  (b.weights||[]).forEach(r=>{let a=ageOf(b,r.date);if(a===null||!(+r.n>0))return;let d=Math.abs(a-n);if(d<=3&&(!best||d<best.d))best={d:d,a:a,g:(+r.total/+r.n)*1000}});
+  return best;
+ }
+ function stat(b,n){
+  const chicks=+b.chicks||0;
+  const dd=(b.deaths||[]).filter(r=>{let a=ageOf(b,r.date);return a!==null&&a<=n});
+  const dead=S(dd,r=>r.qty);
+  const dayDead=S((b.deaths||[]).filter(r=>ageOf(b,r.date)===n),r=>r.qty);
+  const wk=S((b.deaths||[]).filter(r=>{let a=ageOf(b,r.date);return a!==null&&a>n-7&&a<=n}),r=>r.qty);
+  const fl=(b.dailyFeed||[]).filter(r=>{let a=ageOf(b,r.date);return a!==null&&a<=n});
+  const feed=S(fl,kgOf);
+  const dayFeed=S((b.dailyFeed||[]).filter(r=>ageOf(b,r.date)===n),kgOf);
+  const alive=Math.max(0,chicks-dead);
+  const w=wAt(b,n);
+  const maxAge=Math.max.apply(null,[0].concat((b.dailyFeed||[]).map(r=>ageOf(b,r.date)||0),(b.deaths||[]).map(r=>ageOf(b,r.date)||0),(b.weights||[]).map(r=>ageOf(b,r.date)||0)));
+  return{b:b,n:n,chicks:chicks,dead:dead,dayDead:dayDead,wk:wk,mort:chicks?dead/chicks*100:null,alive:alive,
+   feed:feed,dayFeed:dayFeed,feedBird:alive>0&&feed>0?feed/alive*1000:null,dayBird:alive>0&&dayFeed>0?dayFeed/alive*1000:null,
+   w:w,fcr:(w&&feed>0&&alive>0)?feed/(alive*w.g/1000):null,hasData:maxAge>=n};
+ }
+ function chart(bs,n){
+  const W=360,H=190,L=44,R=12,T=14,B=24,mx=Math.max(n,10);
+  let pts=bs.map(b=>(b.weights||[]).map(r=>({a:ageOf(b,r.date),g:(+r.total/+r.n)*1000})).filter(p=>p.a!==null&&p.a<=mx&&isFinite(p.g)).sort((x,y)=>x.a-y.a));
+  let ys=[];pts.forEach(p=>p.forEach(q=>ys.push(q.g)));
+  if(ys.length<2)return "";
+  let top=Math.max.apply(null,ys)*1.1,X=a=>L+(W-L-R)*a/mx,Y=g=>T+(H-T-B)*(1-g/top);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="dc-svg">';
+  for(let k=0;k<=4;k++){let g=top*k/4;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#ffffff14" stroke-dasharray="2 5"/><text x="'+(L-5)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+bn(Math.round(g))+'</text>'}
+  for(let a=0;a<=mx;a+=Math.max(1,Math.ceil(mx/6)))s+='<text x="'+X(a)+'" y="'+(H-7)+'" text-anchor="middle">'+bn(a)+'</text>';
+  s+='<line x1="'+X(n)+'" x2="'+X(n)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#ffffff55" stroke-dasharray="4 4"/>';
+  pts.forEach((p,i)=>{if(!p.length)return;s+='<polyline fill="none" stroke="'+COL[i]+'" stroke-width="2.4" stroke-linejoin="round" points="'+p.map(q=>X(q.a).toFixed(1)+","+Y(q.g).toFixed(1)).join(" ")+'"/>';p.forEach(q=>{s+='<circle cx="'+X(q.a).toFixed(1)+'" cy="'+Y(q.g).toFixed(1)+'" r="3" fill="'+COL[i]+'"/>'})});
+  return s+'</svg>';
+ }
+ function draw(){
+  const host=el("dcHost");if(!host)return;
+  const bs=pick();
+  if(!bs.length){host.innerHTML='<div class="hint">আগে বাচ্চার সংখ্যা ও তারিখ দিন।</div>';return}
+  const cur=bs[0];
+  const today=Math.max(0,ageOf(cur,todayISO())||0);
+  if(DAY===null||DAY>200)DAY=today;
+  const n=DAY;
+  const st=bs.map(b=>stat(b,n));
+  const mark=(vals,mode)=>{let ok=vals.map((v,i)=>[v,i]).filter(x=>x[0]!==null&&isFinite(x[0])&&st[x[1]].hasData);if(ok.length<2)return{};let bv=ok.reduce((a,b)=>(mode==="low"?b[0]<a[0]:b[0]>a[0])?b:a),wv=ok.reduce((a,b)=>(mode==="low"?b[0]>a[0]:b[0]<a[0])?b:a);if(bv[0]===wv[0])return{};return{best:bv[1],worst:wv[1]}};
+  const ROWS=[
+   ["⚖️ গড় ওজন",s=>s.w?f(s.w.g)+" গ্রাম"+(s.w.d?'<small>দিন '+bn(s.w.a)+'-এর</small>':""):"—",st.map(s=>s.w?s.w.g:null),"high"],
+   ["🌾 মোট খাবার",s=>s.feed?f(s.feed)+" কেজি":"—",st.map(s=>s.feed||null),null],
+   ["🐔 প্রতি মুরগি খাবার",s=>s.feedBird?f(s.feedBird)+" গ্রাম":"—",st.map(s=>s.feedBird),null],
+   ["🍽️ এই দিনের খাবার",s=>s.dayFeed?f(s.dayFeed)+" কেজি":"—",st.map(s=>s.dayFeed||null),null],
+   ["🥣 এই দিনে প্রতি মুরগি",s=>s.dayBird?f(s.dayBird)+" গ্রাম":"—",st.map(s=>s.dayBird),null],
+   ["🎯 FCR (আনুমানিক)",s=>s.fcr?f(s.fcr,2):"—",st.map(s=>s.fcr),"low"],
+   ["☠️ মোট মৃত",s=>f(s.dead)+" টি",st.map(s=>s.dead),"low"],
+   ["📉 মৃত্যুহার",s=>s.mort===null?"—":f(s.mort,1)+"%",st.map(s=>s.mort),"low"],
+   ["📅 এই দিনে মৃত",s=>f(s.dayDead)+" টি",st.map(s=>s.dayDead),"low"],
+   ["🗓️ শেষ ৭ দিনে মৃত",s=>f(s.wk)+" টি",st.map(s=>s.wk),"low"],
+   ["🐣 বাচ্চা",s=>f(s.chicks)+" টি",st.map(s=>null),null],
+   ["✅ জীবিত",s=>f(s.alive)+" টি",st.map(s=>null),null]
+  ];
+  const head='<tr><th></th>'+st.map((s,i)=>'<th><i style="background:'+COL[i]+'"></i>'+esc(s.b.name)+'<small>'+(i===0?"এই ব্যাচ":"আগের")+'</small></th>').join("")+'</tr>';
+  const body=ROWS.map(r=>{let m=r[3]?mark(r[2],r[3]):{};return '<tr><td>'+r[0]+'</td>'+st.map((s,i)=>'<td class="'+(m.best===i?"best":m.worst===i?"worst":"")+'">'+(s.hasData||i===0?r[1](s):"—")+'</td>').join("")+'</tr>'}).join("");
+  const std=typeof stdAt==="function"?Math.round(stdAt(n)):null;
+  host.innerHTML='<div class="dc-pick"><button type="button" onclick="dcStep(-1)">‹</button><div><small>বাচ্চার বয়স</small><b>'+bn(n)+' দিন</b></div><button type="button" onclick="dcStep(1)">›</button><button type="button" class="dc-t" onclick="dcToday()">আজ</button></div>'+
+   '<div class="form an-box"><div class="dc-tw"><table class="dc-tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
+   '<div class="an-note">সবুজ সেরা, লাল সবচেয়ে খারাপ।'+(std?' স্ট্যান্ডার্ড ওজন ('+bn(n)+' দিনে): '+f(std)+' গ্রাম।':"")+' ওজন ওই দিনের ৩ দিনের মধ্যে নেওয়া হিসাব থেকে।</div></div>'+
+   (chart(bs.map(x=>x),n)?'<div class="form an-box"><div class="an-title">⚖️ ওজন বাড়ার গ্রাফ (গ্রাম)</div>'+chart(bs,n)+'<div class="dc-lg">'+st.map((s,i)=>'<span><i style="background:'+COL[i]+'"></i>'+esc(s.b.name)+'</span>').join("")+'</div></div>':"")+
+   (bs.length<3?'<div class="hint">৩টি ব্যাচ তুলনার জন্য আগের ব্যাচের তারিখ ও বাচ্চার সংখ্যা দেওয়া থাকতে হবে।</div>':"");
+ }
+ window.dcStep=function(d){DAY=Math.max(0,Math.min(200,(DAY===null?0:DAY)+d));draw()};
+ window.dcToday=function(){DAY=null;draw()};
+ function setup(){
+  if(el("daycmp"))return;
+  const bc=el("batchcmp");if(!bc)return;
+  const sec=document.createElement("section");sec.id="daycmp";sec.className="page";
+  sec.innerHTML='<div class="section">📆 দিনভিত্তিক তুলনা</div><div id="dcHost"></div>';
+  bc.parentNode.insertBefore(sec,bc.nextSibling);
+  const st=document.createElement("style");st.textContent=`
+  #daycmp .dc-pick{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  #daycmp .dc-pick button{width:44px;height:44px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff0d;color:#fff;font-size:22px;cursor:pointer}
+  #daycmp .dc-pick div{flex:1;text-align:center;background:linear-gradient(145deg,#131f29,#162430);border:1px solid #ffffff14;border-radius:14px;padding:6px}
+  #daycmp .dc-pick small{display:block;font-size:11px;opacity:.7}#daycmp .dc-pick b{font-size:20px;color:#fbbf24}
+  #daycmp .dc-pick .dc-t{width:auto;padding:0 14px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#1aad6e,#0d8050);border:0}
+  #daycmp .dc-tw{overflow-x:auto}
+  #daycmp .dc-tbl{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:12px}#daycmp .dc-tbl th:first-child{width:31%}#daycmp .dc-tbl th{font-size:12px;line-height:1.25;word-break:break-word}
+  #daycmp .dc-tbl th,#daycmp .dc-tbl td{padding:7px 3px;text-align:center;border-bottom:1px dashed #ffffff14}
+  #daycmp .dc-tbl th small,#daycmp .dc-tbl td small{display:block;font-size:10px;opacity:.65;font-weight:400}
+  #daycmp .dc-tbl th i,#daycmp .dc-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+  #daycmp .dc-tbl td:first-child{text-align:left;font-size:11.5px;line-height:1.3}#daycmp .dc-tbl td{word-break:break-word}
+  #daycmp .dc-tbl td.best{color:#6ee7a3;font-weight:800}#daycmp .dc-tbl td.worst{color:#fca5a5;font-weight:800}
+  #daycmp .dc-svg{width:100%;height:auto}#daycmp .dc-svg text{fill:#cfe3d8;font-size:10px}
+  #daycmp .dc-lg{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;margin-top:6px}`;
+  document.head.appendChild(st);
+ }
+ setup();
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{setup();draw()}catch(e){console.error(e)}return x};
 })();
