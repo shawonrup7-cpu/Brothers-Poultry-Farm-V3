@@ -1552,29 +1552,26 @@ window.dzTodayCard=function(){
  // টিকা
  let al=vacAlerts();
  if(al.length)al.forEach(x=>row(x.st.s==="late"?"🚨":x.st.s==="soon"?"🔔":"💉","bad",vEsc(vacLine(x).replace(/^[^\wঀ-৿]+\s*/,"")),"","vaccine"));
- else{let pend=VAC.filter(v=>vacStatus(v).s==="wait");row("✅","good","আজ কোনো টিকার সময় নয়",pend.length?"পরের টিকা: "+vEsc(pend[0].name)+" (বয়স "+bn(pend[0].from)+" দিনে)":"সব টিকার সময় হিসাব করা আছে","vaccine")}
+ else{let pend=VAC.filter(v=>vacStatus(v).s==="wait");row("✅","good","আজ কোনো টিকার সময় নয়",pend.length?"পরের: "+vEsc(pend[0].name)+" ("+bn(pend[0].from)+" দিনে)":"","vaccine")}
  // মেডিসিন শিডিউল
  let ms=(state.medSchedule||[]).filter(r=>r.date===t).slice(-1)[0];
  if(ms){let p=[["সকাল",ms.morning],["দুপুর",ms.noon],["রাত",ms.night]].filter(x=>x[1]&&x[1].name).map(x=>x[0]+": "+vEsc(x[1].name)+(x[1].dose?" ("+vEsc(x[1].dose)+")":""));
   row("💊","",p.length?"আজকের মেডিসিন — "+p.join(" • "):"আজকের মেডিসিন শিডিউলে ওষুধ নেই","","medschedule")}
- else row("💊","","আজকের মেডিসিন শিডিউল দেওয়া নেই","চাপলে শিডিউল যোগ করতে পারবেন","medschedule");
+ else row("💊","","আজকের মেডিসিন শিডিউল দেওয়া নেই","","medschedule");
  // খাবার
  let fd=(state.dailyFeed||[]).filter(r=>r.date===t),kg=sumOf(fd,dfKg);
  if(fd.length){let av=aliveOn(t);row("🍽️","good","আজ খাবার: "+fb(kg)+" কেজি ("+bn(fd.length)+" বার)",av?"প্রতি মুরগি প্রায় "+fb(kg*1000/av,0)+" গ্রাম":"","dailyfeed")}
- else row("🍽️","bad","আজ এখনও খাবারের হিসাব দেননি","চাপলে দৈনিক খাবার যোগ করুন","dailyfeed");
+ else row("🍽️","bad","আজ খাবারের হিসাব দেওয়া হয়নি","","dailyfeed");
  // মৃত
  let dd=sumOf((state.deaths||[]).filter(r=>r.date===t),r=>r.qty),dt=deathTotal()||(+state.dead||0),ch=+state.chicks||0,rate=ch?dt/ch*100:0;
- if(dd>0)row("☠️","bad","আজ মৃত "+bn(dd)+" টি","মোট মৃত "+bn(dt)+" টি ("+fb(rate,1)+"%)"+(rate>5?" — হার বেশি, কারণ খুঁজুন":""),"farm");
- else row("🐔","","আজ কোনো মৃত্যু যোগ করা হয়নি","মোট মৃত "+bn(dt)+" টি"+(ch?" ("+fb(rate,1)+"%)":"")+(rate>5?" — হার বেশি, কারণ খুঁজুন":""),"farm");
- // FCR
- let f=fcrStats();
- if(f.fcr)row("🎯",f.fcr<=f.tg?"good":"bad","FCR এখন "+fb(f.fcr,2)+" (টার্গেট "+fb(f.tg,2)+")",f.fcr<=f.tg?"টার্গেটের মধ্যে আছে":"টার্গেটের চেয়ে বেশি, ফিড বা ওজন দেখুন","dashboard");
+ if(dd>0)row("☠️","bad","আজ মৃত "+bn(dd)+" টি","মোট মৃত "+bn(dt)+" টি ("+fb(rate,1)+"%)","farm");
+ else row("🐔","","মোট মৃত "+bn(dt)+" টি"+(ch?" ("+fb(rate,1)+"%)":""),"","farm");
  // ফিড মজুত
  let fi=window.anFeedInfo?anFeedInfo():null;
  if(fi&&fi.bought>0){let l=fi.left;row("🌾",(fi.stock<=0||(l!==null&&l<=2))?"bad":"","ফিডে এখন আছে "+fb(Math.max(0,fi.stock))+" কেজি"+(l!==null?" — আর প্রায় "+fb(l,1)+" দিন চলবে":""),"","analysis")}
  // বিক্রির প্রস্তুতি
- if(age>=28){let lv=livePcs();row("🛒","","বিক্রির সময় কাছে",(lv>0?"খামারে "+bn(lv)+" টি মুরগি। ":"")+"শেষ অ্যান্টিবায়োটিকের উইথড্রয়াল দিন মিলিয়ে নিন।","sales")}
- el.innerHTML=`<div class="dzt"><div class="dzt-head"><b>🗓️ আজকের করণীয়</b><span>${bn(age)} দিন • ${bn(Math.max(0,35-age))} দিন বাকি (৩৫ পর্যন্ত)</span></div>${rows.join("")}</div>`;
+ if(age>=28){let lv=livePcs();row("🛒","","বিক্রির সময় কাছে",(lv>0?"খামারে "+bn(lv)+" টি মুরগি। ":"")+"উইথড্রয়াল দিন মিলিয়ে নিন।","sales")}
+ el.innerHTML=`<div class="dzt"><div class="dzt-head"><b>🗓️ আজকের করণীয়</b><span>${bn(age)} দিন</span></div>${rows.join("")}</div>`;
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{dzTodayCard()}catch(e){console.error(e)}return r}}
 })();
@@ -2576,7 +2573,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v115";
+window.APP_VERSION="v123";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3069,7 +3066,7 @@ function heroW(){
   let age=days(),w=anW0(),std=stdAt(age)/1000;
   if(!(w&&w.w>0)||!(std>0)||age<1){el.innerHTML="";el.style.display="none";return}
   let r=w.w/std,c=r>=0.97?"g":r>=0.9?"y":"r",g=Math.round(w.w*1000);
-  el.style.display="";el.innerHTML='<b class="hw-'+c+'">'+en(bn(g))+' গ্রাম'+(function(){let lv=+livePcs()||0;return lv>0?' <span class="hw-t">• '+en(bn(Math.round(w.w*lv)))+' কেজি</span>':''})()+'</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>';
+  el.style.display="";el.innerHTML='<b class="hw-'+c+'">'+en(bn(g))+' গ্রাম'+(function(){let lv=+livePcs()||0;return lv>0?' <span class="hw-t">'+en(bn(Math.round(w.w*lv)))+' কেজি</span>':''})()+'</b><small>স্ট্যান্ডার্ড '+en(bn(Math.round(std*1000)))+'</small>';
  }catch(e){el.innerHTML="";el.style.display="none"}
 }
 const _rHW=window.render;
@@ -3710,7 +3707,7 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  const BN="০১২৩৪৫৬৭৮৯",bn=s=>String(s).replace(/\d/g,d=>BN[d]);
  const f=(n,d)=>Number(n).toLocaleString("bn-BD",{maximumFractionDigits:d===undefined?0:d});
  const el=id=>document.getElementById(id);
- const COL=["#ffffff","#ff3b4e","#22c55e"];
+ const COL=["#ffffff","#ff6fb1","#22c55e"];
  let DAY=null;
  const ageOf=(b,ds)=>{if(!b.startDate||!ds)return null;return Math.round((new Date(ds+"T00:00:00")-new Date(b.startDate+"T00:00:00"))/86400000)};
  const S=(a,fn)=>(a||[]).reduce((s,r)=>s+(+fn(r)||0),0);
@@ -3801,15 +3798,15 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   const st=document.createElement("style");st.textContent=`
   #daycmp .section{color:#fff}
   #daycmp .dc-pick{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-  #daycmp .dc-pick button{width:46px;height:46px;border-radius:14px;border:0;background:linear-gradient(135deg,#e11d38,#9b0f24);color:#fff;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px #9b0f2466}
+  #daycmp .dc-pick button{width:46px;height:46px;border-radius:14px;border:0;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px #be185d66}
   #daycmp .dc-pick div{flex:1;text-align:center;background:linear-gradient(135deg,#12804f,#064e2f);border:1.5px solid #ffffff55;border-radius:16px;padding:6px;box-shadow:0 4px 14px #06402766}
   #daycmp .dc-pick small{display:block;font-size:11px;color:#fff;opacity:.85}#daycmp .dc-pick b{font-size:24px;color:#fff;letter-spacing:.3px}
-  #daycmp .dc-pick .dc-t{width:auto;padding:0 16px;font-size:14px;background:#fff;color:#9b0f24;box-shadow:0 4px 12px #0004}
+  #daycmp .dc-pick .dc-t{width:auto;padding:0 16px;font-size:14px;background:#fff;color:#be185d;box-shadow:0 4px 12px #0004}
   #daycmp .an-box{background:linear-gradient(160deg,#0b3d2a,#07281c)!important;border:1.5px solid #ffffff30!important}
   #daycmp .dc-tw{overflow-x:auto;border-radius:12px;overflow:hidden}
   #daycmp .dc-tbl{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:12px;color:#fff}
   #daycmp .dc-tbl th:first-child{width:31%}
-  #daycmp .dc-tbl th{font-size:12px;line-height:1.25;word-break:break-word;background:linear-gradient(180deg,#c41230,#8d0b20);color:#fff;font-weight:800;border-bottom:2px solid #fff}
+  #daycmp .dc-tbl th{font-size:12px;line-height:1.25;word-break:break-word;background:linear-gradient(180deg,#db2777,#9d174d);color:#fff;font-weight:800;border-bottom:2px solid #fff}
   #daycmp .dc-tbl th,#daycmp .dc-tbl td{padding:7px 3px;text-align:center;border-bottom:1px solid #ffffff1c}
   #daycmp .dc-tbl tbody tr:nth-child(even) td{background:#ffffff0d}
   #daycmp .dc-tbl th small,#daycmp .dc-tbl td small{display:block;font-size:9.5px;opacity:.75;font-weight:400}
@@ -3915,4 +3912,144 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  #anPrices .pr-m{display:block;background:#d41c36;color:#fff;border-radius:12px;padding:8px 10px;border:1.5px solid #fff}
  #anPrices .pr-ok{display:block;background:#fff;color:#064a2e;border-radius:12px;padding:8px 10px;border:1.5px solid #16a34a}`;
  document.head.appendChild(st);
+})();
+
+
+/* ══════ 🦠 রোগ পাতা: ছবি, শরীরের নকশা ও দ্রুত চেনার সূত্র ══════ */
+(function(){
+ if(typeof DIS_DATA==="undefined"||typeof disCard!=="function")return;
+ const Q={
+  "বার্ড ফ্লু":["হঠাৎ খাবার-পানি বন্ধ, ঝুঁটি-পা নীলচে বা ফোলা","খুব দ্রুত, ২-৩ দিনে পুরো ঘরে","অনেক বেশি, অনেক সময় প্রায় সব মুরগি"],
+  "রানিক্ষেত":["ঝিমানো, সবুজ-সাদা পায়খানা, কাশি","দ্রুত, ৩-৫ দিনে ছড়ায়","টিকা না থাকলে অনেক বেশি"],
+  "গামবোরো":["পানির মতো সাদা পায়খানা, নিজের পিছন ঠোকরানো","৩-৪ দিনে ছড়ায়, ৫-৭ দিনে চূড়ায়","মাঝারি থেকে বেশি"],
+  "কক্সিডিওসিস":["রক্ত মেশানো পায়খানা, পালক ফোলানো, ঝিমানো","ধীরে, ৩-৫ দিনে বাড়ে","মাঝারি, দ্রুত চিকিৎসায় কম"],
+  "ই-কোলাই":["দুর্বলতা, পানি বেশি খাওয়া, পাতলা মল","ধীরে চলতে থাকে","মাঝারি, অন্য রোগের সাথে বাড়ে"],
+  "সিআরডি":["হাঁচি-কাশি, নাক-চোখ দিয়ে পানি, ঘড়ঘড় শব্দ","ধীরে, কয়েক সপ্তাহ ধরে","মৃত্যু কম, কিন্তু ওজন ও FCR খারাপ হয়"],
+  "সাদা পাতলা":["পিছনে সাদা মল লেগে থাকা, জড়ো হয়ে বসা","প্রথম সপ্তাহে দ্রুত","ছোট বাচ্চায় বেশি"],
+  "হিট স্ট্রেস":["মুখ হাঁ করে হাঁপানো, ডানা ঝুলিয়ে রাখা","গরম দিনের দুপুরে হঠাৎ","হঠাৎ, বড় মুরগিতে বেশি"],
+  "ঠান্ডা লাগা":["জড়ো হয়ে গাদাগাদি, কাঁপুনি, কম খাওয়া","ঠান্ডা রাতে হঠাৎ","ছোট বাচ্চায় বেশি"],
+  "পেটে পানি":["পেট ফোলা, পেঙ্গুইনের মতো খাড়া হাঁটা","ধীরে, বড় ব্রয়লারে","মাঝারি, ধীরে ধীরে"],
+  "পা বাঁকা":["খুঁড়িয়ে হাঁটা, হাঁটুতে ভর দিয়ে বসা","ধীরে, দ্রুত বাড়া ঝাঁকে","মৃত্যু কম, কিন্তু ওজন ও বিক্রি কমে"],
+  "ছত্রাকের বিষ":["খাবার কমে যাওয়া, ফ্যাকাসে ভাব, ঝিমানো","ধীরে, ফিড বদলালে থামে","মাঝারি থেকে বেশি"],
+  "ইনফেকশাস ব্রঙ্কাইটিস":["হাঁচি, ঘড়ঘড় শব্দ, নাকে পানি","খুব দ্রুত ছড়ায়","ছোটদের বেশি, বড়দের কম"],
+  "নেক্রোটিক":["কালো-বাদামি দুর্গন্ধ পায়খানা, হঠাৎ মৃত্যু","কক্সিডিওসিসের পরে বাড়ে","মাঝারি, হঠাৎ"],
+  "ইনক্লুশন":["হঠাৎ মৃত্যু শুরু, ফ্যাকাসে ঝিমানো","৩-৫ দিন মৃত্যু চলে, পরে কমে","মাঝারি"],
+  "চিকেন ইনফেকশাস":["ফ্যাকাসে ঝিমানো, পালক এলোমেলো","ধীরে","ছোটদের বেশি"],
+  "অ্যাসপারজিলোসিস":["হাঁ করে শ্বাস, ঝিমানো","ভেজা লিটার বা ছত্রাকের ফিডে","ছোট বাচ্চায় বেশি"],
+  "নাভি পচা":["প্রথম সপ্তাহে দুর্বল, নাভি ফোলা বা ভেজা","হ্যাচারির মান থেকে হয়","প্রথম ৩-৪ দিনে বেশি"],
+  "হঠাৎ মৃত্যু":["ভালো বাড়া মুরগি হঠাৎ চিত হয়ে মরে যায়","হঠাৎ, কোনো আগাম লক্ষণ ছাড়াই","কম, কিন্তু সবচেয়ে ভালো মুরগিগুলো যায়"],
+  "ভিটামিন ই":["ঘাড় বাঁকা, টলমল, মাথা পেছনে ঝোঁকা","ধীরে","মাঝারি"],
+  "অ্যামোনিয়া":["চোখ লাল, পানি, চোখ বন্ধ রাখা","লিটার ভেজা থাকলে দ্রুত","কম, কিন্তু রোগ ডেকে আনে"],
+  "গাউট":["পা বা গাঁট ফোলা, খুঁড়িয়ে হাঁটা, মলে সাদা ইউরেট","ধীরে","মাঝারি"],
+  "পানিশূন্যতা":["শুকনো চোখ, কুঁচকানো পা, ঝিমানো","গরম বা পানির সমস্যায় দ্রুত","মাঝারি"]
+ };
+ const PH_K="bpfDisPhotos";
+ const phGet=()=>{try{return JSON.parse(localStorage.getItem(PH_K)||"{}")}catch(e){return {}}};
+ const phSet=o=>{try{localStorage.setItem(PH_K,JSON.stringify(o));return true}catch(e){return false}};
+ function qFor(d){const k=Object.keys(Q).find(x=>d.n.indexOf(x)===0||d.n.indexOf(x)>=0);return k?Q[k]:null}
+ function body(d){
+  const t=d.t||[],has=x=>t.indexOf(x)>=0;
+  const on=(c,s)=>'<g class="cb-hl">'+s+'</g>';
+  let h='<svg viewBox="0 0 200 150" class="cb-svg" aria-hidden="true">'+
+   '<path d="M150 70 q30 -30 38 -4 q-6 16 -34 22z" fill="#d9c9a8" stroke="#8a7a5a"/>'+
+   '<ellipse cx="105" cy="85" rx="50" ry="35" fill="#f4ead2" stroke="#8a7a5a" stroke-width="1.5"/>'+
+   '<path d="M70 62 q-12 -14 -14 -30" stroke="#8a7a5a" stroke-width="12" fill="none" stroke-linecap="round" opacity=".0"/>'+
+   '<circle cx="52" cy="45" r="17" fill="#f4ead2" stroke="#8a7a5a" stroke-width="1.5"/>'+
+   '<polygon points="36,44 22,49 36,53" fill="#f5a623" stroke="#b9770e"/>'+
+   '<circle cx="50" cy="27" r="5" fill="#e11d48"/><circle cx="57" cy="25" r="5" fill="#e11d48"/><circle cx="63" cy="29" r="4.5" fill="#e11d48"/>'+
+   '<ellipse cx="42" cy="60" rx="4" ry="6" fill="#e11d48"/><circle cx="46" cy="42" r="2.4" fill="#222"/>'+
+   '<path d="M95 118 L92 140 M115 118 L118 140 M86 141 h12 M112 141 h14" stroke="#e0a030" stroke-width="3" stroke-linecap="round"/>';
+  if(has("চোখ-মাথা")||has("স্নায়ু"))h+=on("h",'<circle cx="52" cy="45" r="21"/>');
+  if(has("শ্বাস"))h+=on("r",'<circle cx="31" cy="49" r="9"/><ellipse cx="80" cy="82" rx="17" ry="15"/>');
+  if(has("পায়খানা"))h+=on("g",'<ellipse cx="135" cy="92" rx="17" ry="14"/><circle cx="156" cy="100" r="7"/>');
+  if(has("পা/হাঁটা"))h+=on("l",'<rect x="84" y="112" width="46" height="32" rx="8"/>');
+  if(has("ফোলা")||has("নাভি/বাচ্চা"))h+=on("b",'<ellipse cx="108" cy="104" rx="24" ry="13"/>');
+  if(has("চামড়া-পালক"))h+=on("s",'<ellipse cx="105" cy="85" rx="55" ry="40" fill="none"/>');
+  h+='</svg>';
+  const nm=[];if(has("চোখ-মাথা")||has("স্নায়ু"))nm.push("মাথা/ঘাড়");if(has("শ্বাস"))nm.push("নাক-শ্বাস");if(has("পায়খানা"))nm.push("পায়খানা");if(has("পা/হাঁটা"))nm.push("পা");if(has("ফোলা")||has("নাভি/বাচ্চা"))nm.push("পেট/নাভি");if(has("চামড়া-পালক"))nm.push("চামড়া-পালক");
+  return '<div class="cb-wrap">'+h+'<div class="cb-lg">'+(nm.length?'<b>🔴 লক্ষণ দেখা যায়:</b> '+nm.join(" • "):'')+(has("হঠাৎ")?'<br><b>⚡ হঠাৎ মৃত্যু হতে পারে</b>':'')+'</div></div>';
+ }
+ function gal(n){
+  const arr=phGet()[n]||[];
+  return arr.map((u,i)=>'<span class="ph-i"><img src="'+u+'" onclick="disPhZoom(this.src)" alt=""><button type="button" onclick="disPhDel(\''+encodeURIComponent(n)+'\','+i+')">✕</button></span>').join("")+
+   (arr.length<4?'<label class="ph-add">📷<small>ছবি যোগ</small><input type="file" accept="image/*" style="display:none" onchange="disPhAdd(this,\''+encodeURIComponent(n)+'\')"></label>':'');
+ }
+ const orig=disCard;
+ window.disCard=disCard=function(d){
+  let html=orig(d);
+  const q=qFor(d),n=d.n;
+  let add='<div class="cb-top">'+body(d)+
+   (q?'<div class="qk"><div><small>প্রথম চোখে পড়ে</small><b>'+q[0]+'</b></div><div><small>কত দ্রুত ছড়ায়</small><b>'+q[1]+'</b></div><div><small>ক্ষতি / মৃত্যু</small><b>'+q[2]+'</b></div></div>':'')+
+   '<div class="dis-k">📷 ছবি (আপনার তোলা)</div><div class="ph-row" data-n="'+encodeURIComponent(n)+'">'+gal(n)+'</div></div>';
+  return html.replace('<div class="dis-b">','<div class="dis-b">'+add);
+ };
+ window.disPhAdd=function(inp,en){
+  const n=decodeURIComponent(en),f=inp.files&&inp.files[0];if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+   const all=phGet();(all[n]=all[n]||[]).push(c.toDataURL("image/jpeg",.72));
+   if(!phSet(all)){showToast("⚠️ ছবি সেভ হয়নি, জায়গা কম");all[n].pop();return}
+   refresh(n);showToast("✅ ছবি যোগ হয়েছে")};
+  im.onerror=()=>showToast("⚠️ ছবি খোলা যায়নি");im.src=u;inp.value="";
+ };
+ window.disPhDel=async function(en,i){
+  const n=decodeURIComponent(en);if(!await askConfirm("এই ছবিটা মুছবেন?"))return;
+  const all=phGet();(all[n]||[]).splice(i,1);phSet(all);refresh(n);
+ };
+ window.disPhZoom=function(src){
+  const o=document.createElement("div");o.className="ph-zoom";o.innerHTML='<img src="'+src+'">';o.onclick=()=>o.remove();document.body.appendChild(o);
+ };
+ function refresh(n){document.querySelectorAll('.ph-row[data-n="'+encodeURIComponent(n)+'"]').forEach(r=>r.innerHTML=gal(n))}
+ const st=document.createElement("style");st.textContent=`
+ .cb-top{margin:2px 0 8px}
+ .cb-wrap{display:flex;gap:10px;align-items:center;background:#ffffff0a;border:1px solid #ffffff1c;border-radius:14px;padding:8px;margin-bottom:8px}
+ .cb-svg{width:46%;max-width:190px;flex:none}
+ .cb-hl *{fill:#ec489966;stroke:#ec4899;stroke-width:2;animation:cbp 1.6s infinite}
+ @keyframes cbp{50%{fill-opacity:.25}}
+ .cb-lg{font-size:12.5px;line-height:1.6;color:#fff}
+ .qk{display:grid;grid-template-columns:1fr;gap:5px;margin-bottom:8px}
+ .qk div{background:linear-gradient(135deg,#0b3d2a,#07281c);border:1px solid #ffffff2a;border-radius:10px;padding:5px 10px;display:flex;gap:8px;align-items:baseline}
+ .qk small{flex:none;width:84px;font-size:10.5px;opacity:.8;color:#7ee2a8}.qk b{font-size:12.5px;font-weight:700;line-height:1.35}
+ .ph-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+ .ph-i{position:relative;width:84px;height:84px}.ph-i img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:1.5px solid #ffffff55}
+ .ph-i button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#ec4899;color:#fff;font-size:11px;padding:0}
+ .ph-add{width:84px;height:84px;border:2px dashed #ffffff66;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;cursor:pointer}.ph-add small{font-size:10.5px}
+ .ph-zoom{position:fixed;inset:0;background:#000d;z-index:99999;display:flex;align-items:center;justify-content:center}.ph-zoom img{max-width:96%;max-height:92%;border-radius:12px}`;
+ document.head.appendChild(st);
+ try{renderDisease()}catch(e){console.error(e)}
+})();
+
+
+/* ══════ 🔗 রোগের HD ছবির লিংক ══════ */
+(function(){
+ if(typeof DIS_DATA==="undefined"||typeof disCard!=="function")return;
+ const EN={
+  "বার্ড ফ্লু":"avian influenza","রানিক্ষেত":"Newcastle disease","গামবোরো":"Gumboro IBD infectious bursal disease",
+  "কক্সিডিওসিস":"coccidiosis","ই-কোলাই":"colibacillosis E. coli","সিআরডি":"chronic respiratory disease CRD mycoplasma",
+  "সাদা পাতলা":"pullorum salmonella white diarrhea chicks","হিট স্ট্রেস":"heat stress","ঠান্ডা লাগা":"chilling brooding",
+  "পেটে পানি":"ascites broiler","পা বাঁকা":"leg problems broiler valgus varus","ছত্রাকের বিষ":"aflatoxicosis",
+  "ইনফেকশাস ব্রঙ্কাইটিস":"infectious bronchitis","নেক্রোটিক":"necrotic enteritis","ইনক্লুশন":"inclusion body hepatitis",
+  "চিকেন ইনফেকশাস":"chicken infectious anemia","অ্যাসপারজিলোসিস":"aspergillosis brooder pneumonia","নাভি পচা":"omphalitis yolk sac infection",
+  "হঠাৎ মৃত্যু":"sudden death syndrome flip over","ভিটামিন ই":"encephalomalacia vitamin E selenium deficiency","অ্যামোনিয়া":"ammonia burn",
+  "গাউট":"gout visceral urate","পানিশূন্যতা":"dehydration"
+ };
+ const orig=disCard;
+ window.disCard=disCard=function(d){
+  let html=orig(d);
+  const k=Object.keys(EN).find(x=>d.n.indexOf(x)>=0);if(!k)return html;
+  const q=encodeURIComponent(EN[k]),qs=x=>encodeURIComponent(EN[k]+" "+x);
+  const a=(u,t)=>'<a class="hd-l" href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+'</a>';
+  const row='<div class="dis-k">🖼️ HD ছবি দেখুন (ইন্টারনেট লাগবে)</div><div class="hd-row">'+
+   a("https://www.google.com/search?tbm=isch&tbs=isz:l&q="+qs("chicken symptoms"),"🐔 লক্ষণের ছবি")+
+   a("https://www.google.com/search?tbm=isch&tbs=isz:l&q="+qs("poultry postmortem lesions"),"🔬 পোস্টমর্টেম ছবি")+
+   a("https://www.bing.com/images/search?q="+qs("chicken symptoms")+"&qft=+filterui:imagesize-large","🖼️ Bing HD")+
+   a("https://www.youtube.com/results?search_query="+qs("poultry disease"),"▶️ ভিডিও")+'</div>';
+  return html.replace('<div class="dis-k">📷 ছবি (আপনার তোলা)</div>',row+'<div class="dis-k">📷 ছবি (আপনার তোলা)</div>');
+ };
+ const st=document.createElement("style");st.textContent=`
+ .hd-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+ .hd-l{display:block;text-align:center;padding:9px 6px;border-radius:12px;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff!important;font-size:12.5px;font-weight:800;text-decoration:none;border:1.5px solid #fff6}
+ .hd-l:nth-child(2){background:linear-gradient(135deg,#12804f,#064e2f)}.hd-l:nth-child(3){background:#fff;color:#064a2e!important}.hd-l:nth-child(4){background:linear-gradient(135deg,#0b3d2a,#07281c)}`;
+ document.head.appendChild(st);
+ try{renderDisease()}catch(e){console.error(e)}
 })();
