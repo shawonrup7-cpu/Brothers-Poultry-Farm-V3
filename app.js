@@ -1063,19 +1063,25 @@ function closeStats(){
  return {bs:bs,sold:sold,gift:gift,live:live,due:due,hasSales:hasSales,dead:bs.dead};
 }
 function openClose(){
- if(state.status==="closed"){showToast("এই ব্যাচ আগেই ক্লোজ হয়েছে");return}
+ let isClosed=state.status==="closed";
  let x=closeStats(),bs=x.bs;
  let cards=[["📅","বয়স",days()+" দিন"],["💵","মোট খরচ",money(bs.cost),"#fbbf24"],["💰","মোট আয়",money(bs.sales),"#3ddc84"],[bs.profit>=0?"📈":"📉",bs.profit>=0?"নিট লাভ":"নিট ক্ষতি",money(bs.profit),bs.profit>=0?"#3ddc84":"#ff7070"],["🛒","বিক্রিত মুরগি",fmt(x.sold,0)+" টি"],["🎁","গিফট/নিজের",fmt(x.gift,0)+" টি"],["☠️","মৃত",fmt(x.dead,0)+" টি","#ff7070"],["🐔","খামারে অবশিষ্ট",fmt(x.live,0)+" টি",x.live>0?"#ffd070":"#3ddc84"],["⏳","ক্রেতার কাছে বাকি",money(x.due),x.due>0?"#ff7070":"#3ddc84"]];
+ try{let fc=fcrStats(),ab=avgBreak(),ch=+bs.chicks||0;
+  if(ab.q>0)cards.push(["⚖️","বিক্রির গড় ওজন",ab.avg.toFixed(2)+" কেজি","#3ddc84"]);
+  if(fc.fcr>0)cards.push(["🎯","FCR",fc.fcr.toFixed(2),fc.fcr<=fc.tg?"#3ddc84":"#ff7070"]);
+  if(ch>0)cards.push(["📉","মৃত্যুহার",(x.dead/ch*100).toFixed(1)+"%",(x.dead/ch*100)>5?"#ff7070":"#3ddc84"]);
+  if(x.sold>0)cards.push(["🐔","প্রতি মুরগি "+(bs.profit>=0?"লাভ":"ক্ষতি"),money(Math.abs(bs.profit/x.sold)),bs.profit>=0?"#3ddc84":"#ff7070"]);
+ }catch(e){console.error(e)}
  let warns=[];
  if(!x.hasSales)warns.push("কোনো বিক্রি যোগ করা হয়নি");
  
  if(x.due>0)warns.push("ক্রেতাদের কাছে "+money(x.due)+" বাকি পাওনা আছে");
- closeBody.innerHTML=`<div style="font-size:12px;color:#7a9aaa;margin-bottom:8px">${esc(state.name)} — ক্লোজ করার আগে চূড়ান্ত হিসাব দেখে নিন</div>`
+ closeBody.innerHTML=`<div style="font-size:12px;color:#7a9aaa;margin-bottom:8px">${esc(state.name)} — ${isClosed?"ব্যাচের চূড়ান্ত সারাংশ":"ক্লোজ করার আগে চূড়ান্ত হিসাব দেখে নিন"}</div>`
   +`<div class="pgsum">${cards.map(cardHtml).join("")}</div>`
   +(x.live>0?`<div class="warnbox" style="border-color:#ff7070;color:#ffb0b0">🚫 <b>ক্লোজ করা যাবে না!</b><br>খামারে এখনও ${fmt(x.live,0)} টি মুরগি অবশিষ্ট আছে। সব মুরগি বিক্রি / গিফট / নিজের খাওয়া হিসেবে এন্ট্রি না হওয়া পর্যন্ত ব্যাচ ক্লোজ হবে না।</div>`:"")+(x.live>0?"":warns.length?`<div class="warnbox">${warns.map(w=>"⚠️ "+w).join("<br>")}<div style="opacity:.8;margin-top:4px">চাইলে তবুও ক্লোজ করতে পারেন।</div></div>`:`<div class="okbox">✅ সব ঠিক আছে — সব মুরগির হিসাব ও টাকা মিলেছে</div>`)
   +`<div class="mfields" style="margin-top:12px"><label>ক্লোজের তারিখ<input id="closeDate" type="date" value="${state.lockedEnd||todayISO()}"${state.lockedEnd?" readonly":""}></label><label class="wide">নোট (ঐচ্ছিক)<input id="closeNote" placeholder="যেমন: সব মুরগি বিক্রি শেষ"></label></div>`
   +`<div style="font-size:11.5px;color:#7a9aaa;margin-top:10px;line-height:1.6">ℹ️ ক্লোজ করলে ব্যাচটি "সম্পন্ন" হবে। সব তথ্য ও রিপোর্ট সংরক্ষিত থাকবে, ডিলিট হবে না। পরে চাইলে "আবার চালু" করা যাবে। এরপর "➕ নতুন ব্যাচ" দিয়ে নতুন ব্যাচ শুরু করুন।</div>`;
- document.getElementById("closeConfirmBtn").style.display=x.live>0?"none":"";
+ document.getElementById("closeConfirmBtn").style.display=(x.live>0||isClosed)?"none":"";
  closeModal.classList.add("show");
 }
 function hideClose(){closeModal.classList.remove("show")}
@@ -1092,7 +1098,7 @@ function renderCloseBar(){
  let el=document.getElementById("closeBar");if(!el)return;
  if(state.status==="closed"){
   let bs=batchSummary(state);
-  el.innerHTML=`<div class="closebar closed"><div><b>✅ ব্যাচ সম্পন্ন — ${state.closedAt||""}</b><div class="cbsub">চূড়ান্ত ${bs.profit>=0?"লাভ":"ক্ষতি"}: <b style="color:${bs.profit>=0?"#3ddc84":"#ff7070"}">${money(bs.profit)}</b>${state.closeNote?" • "+esc(state.closeNote):""}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="add" onclick="newBatch()">➕ নতুন ব্যাচ শুরু করুন</button><button class="tbtn-light" onclick="showSummary('report')">📊 রিপোর্ট</button><button class="tbtn-light" onclick="toggleBatchStatus()">🔓 আবার চালু</button></div></div>`;
+  el.innerHTML=`<div class="closebar closed"><div><b>✅ ব্যাচ সম্পন্ন — ${state.closedAt||""}</b><div class="cbsub">চূড়ান্ত ${bs.profit>=0?"লাভ":"ক্ষতি"}: <b style="color:${bs.profit>=0?"#3ddc84":"#ff7070"}">${money(bs.profit)}</b>${state.closeNote?" • "+esc(state.closeNote):""}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="add" onclick="newBatch()">➕ নতুন ব্যাচ শুরু করুন</button><button class="tbtn-light" onclick="openClose()">📋 চূড়ান্ত সারাংশ</button><button class="tbtn-light" onclick="showSummary('report')">📊 রিপোর্ট</button><button class="tbtn-light" onclick="toggleBatchStatus()">🔓 আবার চালু</button></div></div>`;
  }else{
   el.innerHTML=`<div class="closebar"><div><b>🔒 ব্যাচ শেষ হয়েছে?</b><div class="cbsub">${livePcs()>0?`🐔 এখনও <b style="color:#ffd070">${livePcs()} টি</b> মুরগি অবশিষ্ট — সব মুরগি বিক্রি/গিফট না হলে ক্লোজ করা যাবে না`:"সব মুরগি শেষ, ব্যাচ ক্লোজ করুন"}</div></div><button class="add" ${livePcs()>0?'style="opacity:.55"':""} onclick="openClose()">🔒 ব্যাচ ক্লোজ করুন</button></div>`;
  }
@@ -2404,7 +2410,7 @@ function renderBackup(){
  let el=$b("dzBackup");if(!el)return;
  let last=+store.lastBackup||0,now=Date.now(),snooze=+store.backupSnooze||0;
  let ds=last?Math.floor((now-last)/86400000):null;
- if(!hasData()||now<snooze||(last&&ds<7)){el.innerHTML="";return}
+ if(!hasData()||now<snooze||(last&&ds<3)){el.innerHTML="";return}
  el.innerHTML='<div class="bk-card"><b>💾 ব্যাকআপ নেওয়ার সময়</b><p>'+(last?"শেষ ব্যাকআপ "+bn(ds)+" দিন আগে।":"এখনও ব্যাকআপ নেওয়া হয়নি।")+' ফোন হারালে বা অ্যাপ মুছলে সব হিসাব চলে যাবে। ব্যাকআপ ফাইলটা WhatsApp বা Drive-এ রেখে দিন।</p><div class="bk-btns"><button class="bk-go" type="button" onclick="backupData()">💾 ব্যাকআপ নিন</button><button class="bk-sh" type="button" onclick="backupShare()">📤 শেয়ার করুন</button><button class="bk-later" type="button" onclick="backupLater()">পরে</button></div></div>';
 }
 {const _b=window.backupData;window.backupData=function(){let r=_b.apply(this,arguments);store.lastBackup=Date.now();delete store.backupSnooze;save();renderBackup();return r}}
@@ -2573,7 +2579,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v123";
+window.APP_VERSION="v127";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3092,7 +3098,7 @@ try{renderAnExtra()}catch(e){console.error(e)}
 })();
 
 /* ── মেডিসিনের গ্রুপ ও জেনেরিক ── */
-const MED_GROUPS={anti:"🦠 অ্যান্টিবায়োটিক",vit:"🍊 ভিটামিন ও মিনারেল",liver:"🫀 লিভার ও টনিক",cal:"🦴 ক্যালসিয়াম",pro:"🌿 প্রোবায়োটিক ও হজম",cocci:"🧪 কক্সিডিওসিস",worm:"🪱 কৃমিনাশক",elec:"💧 ইলেক্ট্রোলাইট ও গরমের",resp:"🫁 সর্দি ও শ্বাসকষ্ট",vac:"💉 ভ্যাকসিন",dis:"🧴 জীবাণুনাশক",water:"🚰 পানির pH ও অ্যাসিডিফায়ার",oth:"📦 অন্যান্য"};
+const MED_GROUPS={anti:"🦠 অ্যান্টিবায়োটিক",proto:"🔬 পেটের প্রোটোজোয়া (মেট্রোনিডাজল)",vit:"🍊 ভিটামিন ও মিনারেল",liver:"🫀 লিভার ও টনিক",cal:"🦴 ক্যালসিয়াম",pro:"🌿 প্রোবায়োটিক ও হজম",cocci:"🧪 কক্সিডিওসিস",worm:"🪱 কৃমিনাশক",elec:"💧 ইলেক্ট্রোলাইট ও গরমের",resp:"🫁 সর্দি ও শ্বাসকষ্ট",vac:"💉 ভ্যাকসিন",dis:"🧴 জীবাণুনাশক",water:"🚰 পানির pH ও অ্যাসিডিফায়ার",oth:"📦 অন্যান্য"};
 const MED_DB=[
  ["anti",["অ্যামোক্সিসিলিন","অ্যামক্সিসিলিন","amoxicillin","amoxycillin"],"Amoxicillin"],
  ["anti",["সিপ্রোফ্লক্সাসিন","সিপ্রো","ciprofloxacin"],"Ciprofloxacin"],
@@ -3104,7 +3110,10 @@ const MED_DB=[
  ["anti",["টাইলোসিন","tylosin"],"Tylosin"],
  ["anti",["জেন্টামাইসিন","gentamicin"],"Gentamicin"],
  ["anti",["অ্যাজিথ্রোমাইসিন","azithromycin"],"Azithromycin"],
- ["anti",["মেট্রোনিডাজল","মেট্রো","metronidazole","metronitazole","metronidazol","metroni"],"Metronidazole"],
+ ["proto",["মেট্রোনিডাজল","মেট্রো","metronidazole","metronitazole","metronidazol","metroni"],"Metronidazole"],
+ ["proto",["টিনিডাজল","tinidazole"],"Tinidazole"],
+ ["proto",["অর্নিডাজল","ornidazole"],"Ornidazole"],
+ ["proto",["সেকনিডাজল","secnidazole"],"Secnidazole"],
  ["pro",["টক্সিবাইন্ডিং","টক্সি বাইন্ডার","টক্সিন বাইন্ডার","toxibinding","toxibainding","toxibind","toxin bind","toxi bind","binder"],"টক্সিন বাইন্ডার (বিষ শোষক)"],
  ["water",["=ph","পিএইচ","পি এইচ","acidifier","অ্যাসিডিফায়ার","ph down","ph balance","ph reducer","ph control"],"পানির pH ঠিক রাখার জন্য"],
  ["anti",["এন্টিবায়োটিক","অ্যান্টিবায়োটিক","antibiotic"],""],
@@ -3216,7 +3225,7 @@ window.medSumToggle=function(){window._medSumOpen=!window._medSumOpen;render()};
 })();
 
 /* ── মেডিসিন টেবিল: গ্রুপ অনুযায়ী সাজানো (কোন ওষুধ কিসের কাজ করে) ── */
-const MED_USE={anti:"ব্যাকটেরিয়ার রোগ সারায় (সর্দি-কাশি, পাতলা পায়খানা, ইনফেকশন)",vit:"বৃদ্ধি বাড়ায়, রোগ প্রতিরোধ ক্ষমতা ও দুর্বলতা ঠিক করে",liver:"লিভার ভালো রাখে, খাবার হজম ও ক্ষুধা বাড়ায়",cal:"হাড় ও পা শক্ত করে, পা বাঁকা হওয়া ঠেকায়",pro:"পেট ভালো রাখে, হজম ঠিক করে, পাতলা পায়খানা কমায়",cocci:"রক্ত-আমাশয় (কক্সিডিওসিস) ঠেকায় ও সারায়",worm:"পেটের কৃমি দূর করে",elec:"গরমে ও দুর্বলতায় পানি ও শক্তি পূরণ করে",resp:"সর্দি, কাশি ও শ্বাসকষ্ট কমায়",vac:"রোগ হওয়ার আগেই প্রতিরোধ করে",dis:"খামার ও যন্ত্রপাতি জীবাণুমুক্ত রাখে",water:"পানির মান ঠিক রাখে, পেটের জীবাণু কমায়",oth:"গ্রুপ ঠিক করা হয়নি — এডিটে গিয়ে গ্রুপ বেছে নিন"};
+const MED_USE={proto:"পেটের প্রোটোজোয়া ও অবায়ুজীবী জীবাণু (রক্ত আমাশয়, কালচে দুর্গন্ধ পায়খানা) ঠেকায়। ডাক্তারের পরামর্শে দিন।",anti:"ব্যাকটেরিয়ার রোগ সারায় (সর্দি-কাশি, পাতলা পায়খানা, ইনফেকশন)",vit:"বৃদ্ধি বাড়ায়, রোগ প্রতিরোধ ক্ষমতা ও দুর্বলতা ঠিক করে",liver:"লিভার ভালো রাখে, খাবার হজম ও ক্ষুধা বাড়ায়",cal:"হাড় ও পা শক্ত করে, পা বাঁকা হওয়া ঠেকায়",pro:"পেট ভালো রাখে, হজম ঠিক করে, পাতলা পায়খানা কমায়",cocci:"রক্ত-আমাশয় (কক্সিডিওসিস) ঠেকায় ও সারায়",worm:"পেটের কৃমি দূর করে",elec:"গরমে ও দুর্বলতায় পানি ও শক্তি পূরণ করে",resp:"সর্দি, কাশি ও শ্বাসকষ্ট কমায়",vac:"রোগ হওয়ার আগেই প্রতিরোধ করে",dis:"খামার ও যন্ত্রপাতি জীবাণুমুক্ত রাখে",water:"পানির মান ঠিক রাখে, পেটের জীবাণু কমায়",oth:"গ্রুপ ঠিক করা হয়নি — এডিটে গিয়ে গ্রুপ বেছে নিন"};
 window.medGrpToggle=function(g){window._medClosed=window._medClosed||{};window._medClosed[g]=!window._medClosed[g];medGrpApply()};
 function medGrpApply(){
  let tb=document.getElementById("medicineTable");if(!tb)return;
@@ -3254,6 +3263,7 @@ window.addEventListener("load",()=>{try{medGrpBuild()}catch(e){}})})();
 /* ── ওষুধ যোগ করার সময় গ্রুপ বেছে ওষুধ নেওয়া ── */
 const MED_PICK={
  anti:["Amoxicillin","Ciprofloxacin","Enrofloxacin","Norfloxacin","Doxycycline","Oxytetracycline","Colistin","Tylosin","Gentamicin","Azithromycin","Metronidazole"],
+ proto:["Metronidazole","Tinidazole","Ornidazole"],
  cocci:["Amprolium","Toltrazuril","Sulfonamide (সালফা)"],
  worm:["Albendazole","Levamisole","Fenbendazole","Piperazine"],
  resp:["Bromhexine","সর্দি-কাশির ওষুধ"],
@@ -4052,4 +4062,52 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  .hd-l:nth-child(2){background:linear-gradient(135deg,#12804f,#064e2f)}.hd-l:nth-child(3){background:#fff;color:#064a2e!important}.hd-l:nth-child(4){background:linear-gradient(135deg,#0b3d2a,#07281c)}`;
  document.head.appendChild(st);
  try{renderDisease()}catch(e){console.error(e)}
+})();
+
+
+/* ══════ ☠️ নিজের লেখা মৃত্যুর কারণ মনে রাখা ══════ */
+(function(){
+ function opts(){
+  const s=document.getElementById("deathReason");if(!s)return;
+  const list=(store.deathCauses||[]);
+  s.querySelectorAll("option[data-c]").forEach(o=>o.remove());
+  const oth=s.querySelector('option[value="__other"]');
+  const have=[...s.options].map(o=>o.value||o.textContent);
+  list.forEach(c=>{if(have.indexOf(c)>=0)return;const o=document.createElement("option");o.textContent=c;o.dataset.c="1";s.insertBefore(o,oth)});
+ }
+ const ad=window.addDeath;
+ window.addDeath=function(){
+  let c="";try{const s=document.getElementById("deathReason");if(s&&s.value==="__other")c=(document.getElementById("deathReasonOther").value||"").trim()}catch(e){}
+  const n0=(state.deaths||[]).length;
+  const r=ad.apply(this,arguments);
+  try{if(c&&(state.deaths||[]).length>n0){store.deathCauses=store.deathCauses||[];if(store.deathCauses.indexOf(c)<0&&c.length<=40){store.deathCauses.push(c);save()}opts()}}catch(e){console.error(e)}
+  return r;
+ };
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{opts()}catch(e){}return x};
+ window.addEventListener("load",()=>{try{opts()}catch(e){}});
+})();
+
+
+/* ══════ 🚪 অ্যাপ থেকে বের হওয়ার আগে জিজ্ঞাসা ══════ */
+(function(){
+ let busy=false,leaving=false;
+ function arm(){try{history.pushState({bpfExit:1},"")}catch(e){}}
+ function curPage(){const a=document.querySelector(".page.active");return a?a.id:""}
+ window.addEventListener("load",()=>{arm()});
+ window.addEventListener("popstate",async function(){
+  if(leaving)return;
+  if(busy){arm();return}
+  // খোলা পপআপ থাকলে আগে সেটা বন্ধ
+  const m=document.querySelector(".modal.show");
+  if(m){m.classList.remove("show");arm();return}
+  // অন্য পেজে থাকলে আগে ড্যাশবোর্ডে
+  if(curPage()&&curPage()!=="dashboard"){
+   try{go("dashboard",document.querySelector(".nav-dash")||document.querySelector(".nav"));window.scrollTo(0,0)}catch(e){}
+   arm();return;
+  }
+  busy=true;arm();
+  let ok=false;try{ok=await askConfirm("🚪 অ্যাপ থেকে বের হতে চান?")}catch(e){}
+  busy=false;
+  if(ok){leaving=true;history.go(-2)}
+ });
 })();
