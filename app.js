@@ -124,7 +124,7 @@ function askConfirm(msg){
  return new Promise(res=>{
   let ov=document.createElement("div");
   ov.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
-  ov.innerHTML='<div style="background:#162430;border:1px solid #1aad6e50;border-radius:20px;padding:24px 20px;max-width:400px;width:100%;color:#e8edf2;font-family:inherit;text-align:center"><div style="font-size:19px;font-weight:700;line-height:1.6;margin-bottom:20px;white-space:pre-line"></div><div style="display:flex;gap:10px"><button type="button" data-v="0" style="flex:1;padding:14px;border-radius:12px;border:1px solid #ffffff25;background:#0d1923;color:#e8edf2;font:inherit;font-size:17px;font-weight:700;cursor:pointer">❌ না</button><button type="button" data-v="1" style="flex:1;padding:14px;border-radius:12px;border:0;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">✅ হ্যাঁ</button></div></div>';
+  ov.innerHTML='<div style="background:linear-gradient(160deg,#12804f,#064e2f 70%);border:2px solid #ffffff66;border-top:7px solid #ec4899;border-radius:22px;padding:24px 20px;max-width:400px;width:100%;color:#fff;box-shadow:0 18px 50px #000b;font-family:inherit;text-align:center"><div style="font-size:19px;font-weight:700;line-height:1.6;margin-bottom:20px;white-space:pre-line"></div><div style="display:flex;gap:10px"><button type="button" data-v="0" style="flex:1;padding:14px;border-radius:12px;border:1px solid #ffffff25;background:#0d1923;color:#e8edf2;font:inherit;font-size:17px;font-weight:700;cursor:pointer">❌ না</button><button type="button" data-v="1" style="flex:1;padding:14px;border-radius:12px;border:0;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">✅ হ্যাঁ</button></div></div>';
   ov.firstChild.firstChild.textContent=msg;
   ov.addEventListener("click",e=>{let b=e.target.closest("button");if(b){ov.remove();res(b.dataset.v==="1")}else if(e.target===ov){ov.remove();res(false)}});
   document.body.appendChild(ov);
@@ -232,6 +232,7 @@ host.insertAdjacentHTML("beforeend",`<section id="sales" class="page"><div class
 <div class="wrap pl-wrap" style="margin-top:6px"><table><thead><tr><th>পাল্লা</th><th>ওজন</th><th>মুরগি</th><th>গড়/মুরগি</th><th></th></tr></thead><tbody id="pallaTempTable"></tbody></table></div>
 <div class="section" style="margin:8px 0 4px;font-size:13px">💵 দাম ও পরিশোধ</div>
 <div class="fields"><label>দর/কেজি<input id="salesRate" type="number" step=".01" oninput="renderTempPallas()"></label><label>পরিশোধ কত<input id="salesPaid" type="number" min="0" step=".01" placeholder="যত টাকা পেয়েছেন" oninput="renderTempPallas()"></label></div><button class="tbtn-light pl-full" onclick="payFull()">✔️ সম্পূর্ণ পরিশোধ</button>
+<div id="pallaMoney" class="pl-money"></div>
 <button class="add" onclick="addSale()" style="margin-top:10px">✅ সম্পূর্ণ বিক্রি সংরক্ষণ করুন</button>
 </div>
 <div class="hint" id="avgAllHint" style="margin-top:10px"></div><div class="section">বিক্রির টেবিল</div><div class="wrap"><table><thead><tr><th>তারিখ</th><th>ক্রেতা</th><th>মুরগি</th><th>ওজন</th><th>দর</th><th>মোট</th><th>পরিশোধ</th><th>বাকি</th><th>গড় ওজন</th><th>অ্যাকশন</th></tr></thead><tbody id="salesTable"></tbody></table></div>
@@ -276,7 +277,7 @@ function renderTempPallas(){
  let rate=+salesRate.value||0,totMoney=totWeight*rate;
  {let nv=document.querySelector("nav");pallaTotals.style.top=(nv?nv.getBoundingClientRect().height:0)+"px";let paid=+salesPaid.value||0,due=totMoney-paid,np=tempPallas.length,avg=totQty?totWeight/totQty:0;
   let bx=(l,v,c)=>`<div class="pl-b${c?" "+c:""}"><span>${l}</span><b>${v}</b></div>`;
-  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(2)+" কেজি")+bx("মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"অতিরিক্ত":"বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")}
+  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(2)+" কেজি");let pm=document.getElementById("pallaMoney");if(pm)pm.innerHTML=bx("💰 মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"➕ অতিরিক্ত":"⏳ বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")}
 }
 function toggleDetails(i){let el=document.getElementById("pallaDetail"+i);if(el)el.style.display=el.style.display==="none"?"table-row":"none"}
 async function addSale(){
@@ -2579,7 +2580,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v131";
+window.APP_VERSION="v138";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3056,7 +3057,8 @@ function renderAnExtra(){
  renderEpef();renderBuyers();renderCostWk();
  let cb=$a("anCmpBox"),cmp=$a("anCmp");if(cb&&cmp)cb.style.display=/এখনও নেই/.test(cmp.textContent)?"none":"";
  let bx=anVisibleBoxes(),sig=bx.map(anJumpLabel).join("|");
- if(sig!==_anJSig){_anJSig=sig;buildJumps("analysis",bx.map(el=>({el:el,label:anJumpLabel(el)})).filter(x=>x.label))}
+ try{if(window.anOrganize&&window.anOrganize())_anJSig=""}catch(e){console.error(e)}
+ if(!window.anGroupsOn&&sig!==_anJSig){_anJSig=sig;buildJumps("analysis",bx.map(el=>({el:el,label:anJumpLabel(el)})).filter(x=>x.label))}
  anEnDigits();
 }
 (function(){let an=document.getElementById("analysis");if(!an||typeof MutationObserver==="undefined")return;let busy=false;
@@ -3789,10 +3791,11 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
    ["🐣 বাচ্চা",s=>f(s.chicks)+" টি",st.map(s=>null),null],
    ["✅ জীবিত",s=>f(s.alive)+" টি",st.map(s=>null),null]
   ];
-  const head='<tr><th></th>'+st.map((s,i)=>'<th><i style="background:'+COL[i]+'"></i>'+esc(s.b.name)+'<small>'+(i===0?"এই ব্যাচ":"আগের")+'</small></th>').join("")+'</tr>';
-  const body=ROWS.map(r=>{let m=r[3]?mark(r[2],r[3]):{};return '<tr><td>'+r[0]+'</td>'+st.map((s,i)=>'<td class="'+(m.best===i?"best":m.worst===i?"worst":"")+'">'+(s.hasData||i===0?r[1](s):"—")+'</td>').join("")+'</tr>'}).join("");
+  const head='<tr><th></th>'+st.map((s,i)=>'<th style="border-top:5px solid '+COL[i]+'"><i style="background:'+COL[i]+'"></i>'+esc(s.b.name)+'<small>'+(i===0?"এই ব্যাচ":"আগের")+'</small></th>').join("")+'</tr>';
+  const GT={0:'⚖️ ওজন',1:'🌾 খাবার',5:'🎯 কার্যকারিতা',6:'☠️ মৃত্যু',10:'🐔 সংখ্যা'};
+  const body=ROWS.map((r,ri)=>{let m=r[3]?mark(r[2],r[3]):{};return (GT[ri]?'<tr class="dcg"><td colspan="'+(st.length+1)+'">'+GT[ri]+'</td></tr>':'')+'<tr><td>'+r[0]+'</td>'+st.map((s,i)=>'<td class="'+(m.best===i?"best":m.worst===i?"worst":"")+'">'+(s.hasData||i===0?r[1](s):"—")+'</td>').join("")+'</tr>'}).join("");
   const std=typeof stdAt==="function"?Math.round(stdAt(n)):null;
-  host.innerHTML='<div class="dc-pick"><button type="button" onclick="dcStep(-1)">‹</button><div><small>বাচ্চার বয়স</small><b>'+bn(n)+' দিন</b></div><button type="button" onclick="dcStep(1)">›</button><button type="button" class="dc-t" onclick="dcToday()">আজ</button></div>'+
+  host.innerHTML='<div class="dc-pick"><button type="button" onclick="dcStep(-1)">‹</button><div><small>বাচ্চার বয়স</small><b>'+bn(n)+' দিন</b>'+(std?'<small>স্ট্যান্ডার্ড ওজন '+f(std)+' গ্রাম</small>':'')+'</div><button type="button" onclick="dcStep(1)">›</button><button type="button" class="dc-t" onclick="dcToday()">আজ</button></div>'+
    '<div class="form an-box"><div class="dc-tw"><table class="dc-tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+
    '<div class="an-note">সবুজ ঘর সেরা, লাল ঘর সবচেয়ে খারাপ।'+(std?' স্ট্যান্ডার্ড ওজন ('+bn(n)+' দিনে): '+f(std)+' গ্রাম।':"")+' ওজন: শেষ নমুনার ওজনের সাথে স্ট্যান্ডার্ড বাড়ার হিসাব যোগ করে ওই দিনের মান (অ্যাপের হিসাবের মতোই)।</div></div>'+
    (bs.length<3?'<div class="hint">৩টি ব্যাচ তুলনার জন্য আগের ব্যাচের তারিখ ও বাচ্চার সংখ্যা দেওয়া থাকতে হবে।</div>':"");
@@ -4181,4 +4184,55 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  #anIntake .in-r{color:#ff9aa6}#anIntake .in-y{color:#ffe08a}#anIntake .in-g{color:#7ee2a8}#anIntake .in-o{color:#ffc266}
  #anIntake .in-n{margin-top:6px;background:#d41c3640;border:1px solid #ff3b4e;border-radius:10px;padding:7px 9px}`;
  document.head.appendChild(st);
+})();
+
+
+/* ══════ 📈 বিশ্লেষণ: ব্যবহার অনুযায়ী ভাগ করে সাজানো ══════ */
+(function(){
+ const G=[
+  {k:"daily",t:"প্রতিদিনের কাজ",ic:"📋",c:"#1e4d8c",items:[/ওজন নমুনা/,/প্রতি মুরগি মোট খাবার/,/দৈনিক ফিড বনাম/,/মৃত্যুর বিশ্লেষণ/]},
+  {k:"money",t:"টাকা-পয়সা",ic:"💰",c:"#b45309",items:[/দাম ও দর/,/লাভ-লোকসান/,/প্রতি মুরগির জমা খরচ/,/ক্রেতা অনুযায়ী/]},
+  {k:"plan",t:"সিদ্ধান্ত ও পূর্বাভাস",ic:"🧭",c:"#0f766e",items:[/সিদ্ধান্ত সারাংশ/,/কবে বিক্রি/,/^🎯 FCR হিসাব|FCR হিসাব/,/FCR পূর্বাভাস/,/ফিড কতদিন চলবে/,/ব্যাচের লক্ষ্য/]},
+  {k:"cmp",t:"তুলনা ও মান",ic:"🏆",c:"#6d28d9",items:[/আগের ব্যাচের সঙ্গে তুলনা/,/ব্যাচের মান/,/পুরো ব্যাচের হিসাব/]}
+ ];
+ const an=()=>document.getElementById("analysis");
+ const ttl=b=>{const t=b.querySelector(":scope>.an-title,:scope .an-title");return t?t.textContent.replace(/\s+/g," ").trim():(b.id==="dzCharts"?"পুরো ব্যাচের হিসাব":b.textContent.replace(/\s+/g," ").trim().slice(0,40))};
+ function css(){
+  if(document.getElementById("anGrpCss"))return;
+  const s=document.createElement("style");s.id="anGrpCss";s.textContent=`
+  #analysis .an-grp{display:flex;align-items:center;gap:10px;margin:18px 0 8px;padding:10px 12px;border-radius:14px;color:#fff;font-weight:900;font-size:16px;border:1.5px solid #ffffff55;box-shadow:0 4px 14px #0006}
+  #analysis .an-grp span{font-size:22px}#analysis .an-grp small{margin-left:auto;font-size:11px;font-weight:600;opacity:.9}
+  #analysis .jump-row .dchip{border:1.5px solid #ffffff55;font-weight:800}
+  #analysis .jump-row .dchip.on{background:#fff!important;color:#14325c!important}
+  `;document.head.appendChild(s);
+ }
+ window.anGroupsOn=true;
+ window.anOrganize=function(){
+  const root=an();if(!root)return false;css();
+  const all=[...root.children].filter(e=>(e.classList.contains("an-box")||e.classList.contains("dzc-box")||e.id==="dzCharts"));
+  if(!all.length)return false;
+  const used=new Set(),sig=[];
+  root.querySelectorAll(":scope>.an-grp").forEach(x=>x.remove());
+  const anchor=root.querySelector(".an-tools")||document.getElementById("anTop");
+  let ref=anchor;const jumps=[];
+  G.forEach(g=>{
+   const bs=[];
+   g.items.forEach(re=>{all.forEach(b=>{if(used.has(b))return;if(re.test(ttl(b))){used.add(b);bs.push(b)}})});
+   if(!bs.length)return;
+   const vis=bs.filter(b=>b.style.display!=="none"&&!b.dataset.hide);
+   const h=document.createElement("div");h.className="an-grp";h.style.background="linear-gradient(135deg,"+g.c+",#07281c)";
+   h.innerHTML="<span>"+g.ic+"</span>"+g.t+"<small>"+vis.length.toLocaleString("bn-BD")+"টি</small>";
+   ref.after(h);ref=h;bs.forEach(b=>{ref.after(b);ref=b});
+   jumps.push({el:h,label:g.ic+" "+g.t});
+  });
+  const rest=all.filter(b=>!used.has(b));
+  if(rest.length){const h=document.createElement("div");h.className="an-grp";h.style.background="linear-gradient(135deg,#475569,#07281c)";h.innerHTML="<span>📚</span>অন্যান্য";ref.after(h);ref=h;rest.forEach(b=>{ref.after(b);ref=b});jumps.push({el:h,label:"📚 অন্যান্য"})}
+  const s=jumps.map(j=>j.label).join("|");
+  if(window._anGS!==s||!root.querySelector(".jump-row")){window._anGS=s;try{buildJumps("analysis",jumps)}catch(e){}}
+  else{ /* বোতামের লক্ষ্য নতুন করে বসাই */ try{buildJumps("analysis",jumps)}catch(e){}}
+  return false;
+ };
+ const r0=window.renderAnExtra;
+ window.addEventListener("load",()=>{try{window.anOrganize()}catch(e){}setTimeout(()=>{try{window.anOrganize()}catch(e){}},700)});
+ try{window.anOrganize()}catch(e){}
 })();
