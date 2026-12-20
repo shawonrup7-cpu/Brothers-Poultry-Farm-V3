@@ -277,7 +277,7 @@ function renderTempPallas(){
  let rate=+salesRate.value||0,totMoney=totWeight*rate;
  {let nv=document.querySelector("nav");pallaTotals.style.top=(nv?nv.getBoundingClientRect().height:0)+"px";let paid=+salesPaid.value||0,due=totMoney-paid,np=tempPallas.length,avg=totQty?totWeight/totQty:0;
   let bx=(l,v,c)=>`<div class="pl-b${c?" "+c:""}"><span>${l}</span><b>${v}</b></div>`;
-  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(2)+" কেজি");let pm=document.getElementById("pallaMoney");if(pm)pm.innerHTML=bx("💰 মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"➕ অতিরিক্ত":"⏳ বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")}
+  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(4));let pm=document.getElementById("pallaMoney");if(pm)pm.innerHTML=bx("💰 মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"➕ অতিরিক্ত":"⏳ বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")}
 }
 function toggleDetails(i){let el=document.getElementById("pallaDetail"+i);if(el)el.style.display=el.style.display==="none"?"table-row":"none"}
 async function addSale(){
@@ -407,7 +407,7 @@ function reportData(){
  let qr=a=>sumOf(F(a),r=>(+r.qty||0)*(+r.rate||0));
  let os=state.otherSales||{},months=reportMonths();
  let chicksN=(!m||String(state.startDate||"").slice(0,7)===m)?(+state.chicks||0):0;
- let c={chicks:chicksN*(+state.chickPrice||0),feed:qr(state.feed),medicine:qr(state.medicine),workers:wageOn(state)?wageStats(state,m?m+'-01':null,m?m+'-31':null).earned:sumOf(F(state.workers),r=>r.amount),other:qr(state.other),litter:qr(state.litter),power:qr(state.power),rent:sumOf(F(state.rent),r=>r.amt)};
+ let c={chicks:chicksN*(+state.chickPrice||0),feed:qr(state.feed),medicine:qr(state.medicine),workers:(wageOn(state)?wageStats(state,m?m+'-01':null,m?m+'-31':null).earned:sumOf(F(state.workers),r=>r.amount))+sumOf(F((state.partTime||[]).filter(r=>r.kind==='work')),r=>r.amount),other:qr(state.other),litter:qr(state.litter),power:qr(state.power),rent:sumOf(F(state.rent),r=>r.amt)};
  let cost=c.chicks+c.feed+c.medicine+c.workers+c.other+c.litter+c.power+c.rent;
  let wh=F(state.sales),whQ=sumOf(wh,r=>r.qty),whW=sumOf(wh,r=>r.weight),whA=sumOf(wh,r=>(+r.weight||0)*(+r.rate||0));
  let rt=F(os.chicken),rtQ=sumOf(rt,r=>r.pcs),rtA=qr(os.chicken);
@@ -567,7 +567,7 @@ function wageStats(b,from,to){
  let present=Math.max(0,total-absent);
  return{on:true,total:total,absent:absent,present:present,earned:present*(+b.dailyWage||0)};
 }
-function wageCost(b){b=b||state;return wageOn(b)?wageStats(b).earned:workersPaid(b)}
+function wageCost(b){b=b||state;return (wageOn(b)?wageStats(b).earned:workersPaid(b))+(window.ptEarned?window.ptEarned(b):0)}
 function workersTotal(){return wageCost(state)}
 function wageOnDay(b,d){ // কোনো এক দিনের মজুরি (চার্টের জন্য)
  if(!wageOn(b)||d<b.workStart||d>wageEnd(b))return 0;
@@ -613,7 +613,7 @@ function renderWorkers(){
  }else{
   h=`<div class="hint" style="grid-column:1/-1;margin:0">ℹ️ তারিখ ও হাজিরা সেভ করলে হিসাব শুরু হবে।${paid?" এখন পর্যন্ত নেওয়া টাকা: <b>"+money(paid)+"</b> (এটাই খরচে ধরা হচ্ছে)।":""}</div>`;
  }
- wSummary.innerHTML=h;
+ wSummary.innerHTML=h+(window.ptSumCards?window.ptSumCards(card):"");
  let ab=state.absences||[];
  absTable.innerHTML=ab.length?dsort(ab).map(([r,i])=>`<tr><td>${r.date}</td><td>${esc(r.note||"")}</td><td><button class="del" onclick="del('absences',${i})">মুছুন</button></td></tr>`).join(""):`<tr><td colspan="3" class="empty">এখনও কিছু নেই</td></tr>`;
  let a=state.workers||[];
@@ -2580,7 +2580,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v138";
+window.APP_VERSION="v141";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3621,6 +3621,17 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  #stock .sk-pv{margin-top:9px;padding:8px 10px;border-radius:10px;background:#ffffff0c;font-size:13px;line-height:1.5}
  #stock .sk-h{font-weight:700;margin:14px 2px 8px;font-size:14.5px}
  #stock .sk-em{text-align:center;opacity:.6;padding:16px 6px;font-size:13px}
+ #stock .sk-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start;margin-bottom:12px}
+ #stock .sk-c{border-radius:16px;padding:8px;border:1.5px solid #ffffff55;color:#fff}
+ #stock .sk-c.in{background:linear-gradient(170deg,#12804f,#07281c)}#stock .sk-c.out{background:linear-gradient(170deg,#b45309,#3b1d06)}
+ #stock .sk-ch{font-weight:900;font-size:15px;text-align:center;padding:7px 4px;border-radius:11px;background:#00000033;margin-bottom:7px}
+ #stock .sk-ch small{display:block;font-size:11px;font-weight:600;opacity:.95;margin-top:2px}
+ #stock .sk-ci{background:#ffffff14;border-radius:11px;padding:7px 8px;margin-bottom:6px;font-size:12.5px}
+ #stock .sk-ci .t{display:flex;justify-content:space-between;align-items:center;gap:4px}
+ #stock .sk-ci .t b{font-size:15px}#stock .sk-ci .n{font-weight:700;margin:1px 0}
+ #stock .sk-ci small{display:block;opacity:.85;font-size:11px;line-height:1.35;word-break:break-word}
+ #stock .sk-c .sk-x{margin:0;padding:3px 7px;background:#00000040;color:#fff}
+ #stock .sk-c .sk-em{padding:10px 4px;color:#fff}
  #stock .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
  `;document.head.appendChild(st);
  function calc(){
@@ -3641,7 +3652,7 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   '<div class="chips">'+NAMES.map(n=>'<button type="button" class="chip'+(n===SEL?" sel":"")+'" onclick="skPick(\''+n+'\')">'+n+'</button>').join("")+'</div>'+
   '<label style="display:block;margin-top:8px">নোট <span style="opacity:.6">(ঐচ্ছিক)</span><input id="skNote" placeholder="'+(KIND==="in"?"যেমন: কোম্পানি / গাড়ি":"যেমন: কাকে দিলাম / কোন শেডে")+'"></label>'+
   '<div class="sk-pv" id="skPv"></div><button class="add" type="button" onclick="skAdd()">'+(KIND==="in"?"✅ স্টকে যোগ করুন":"✅ নেওয়া সংরক্ষণ করুন")+'</button></div>'+
-  '<div class="sk-h">🧾 আসা ও নেওয়ার তালিকা</div><div class="sk-by">'+(L.length?L.map(x=>'<div class="sk-row"><div><b class="'+(x.kind==="in"?"sk-in":"sk-out")+'">'+(x.kind==="in"?"➕ এলো":"➖ নিলাম")+'</b> • '+esc(x.name)+'<small>📅 '+fd(x.date)+(x.note?' • '+esc(x.note):'')+'</small></div><div class="v '+(x.kind==="in"?"sk-in":"sk-out")+'">'+bn(fmt(x.bags,1))+' বস্তা<button class="sk-x" type="button" onclick="skDel(\''+x.id+'\')">✕</button></div></div>').join(""):'<div class="sk-em">এখনও কিছু নেই</div>')+'</div>';
+  '<div class="sk-h">🧾 আসা ও নেওয়ার তালিকা</div>'+(L.length?'<div class="sk-2">'+["in","out"].map(k=>{const A=L.filter(x=>x.kind===k),T=A.reduce((s,x)=>s+(+x.bags||0),0);return '<div class="sk-c '+k+'"><div class="sk-ch">'+(k==="in"?"➕ আসলো":"➖ নিলাম")+'<small>মোট '+bn(fmt(T,1))+' বস্তা</small></div>'+(A.length?A.map(x=>'<div class="sk-ci"><div class="t"><b>'+bn(fmt(x.bags,1))+' বস্তা</b><button class="sk-x" type="button" onclick="skDel(\''+x.id+'\')">✕</button></div><div class="n">'+esc(x.name)+'</div><small>📅 '+fd(x.date)+(x.note?'<br>'+esc(x.note):'')+'</small></div>').join(""):'<div class="sk-em">কিছু নেই</div>')+'</div>'}).join("")+'</div>':'<div class="sk-by"><div class="sk-em">এখনও কিছু নেই</div></div>')+'</div>';
   skPv();
  }
  window.skKind=function(k){KIND=k;draw()};
@@ -4235,4 +4246,119 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  const r0=window.renderAnExtra;
  window.addEventListener("load",()=>{try{window.anOrganize()}catch(e){}setTimeout(()=>{try{window.anOrganize()}catch(e){}},700)});
  try{window.anOrganize()}catch(e){}
+})();
+
+
+/* ══════ 🧑‍🔧 খণ্ডকালীন কর্মচারী ══════ */
+(function(){
+ const BN="০১২৩৪৫৬৭৮৯",bn=s=>String(s).replace(/\d/g,d=>BN[d]);
+ const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const num=v=>{v=String(v==null?"":v).replace(/[০-৯]/g,d=>BN.indexOf(d));return parseFloat(v)||0};
+ const T=n=>"৳"+bn(Math.round(n).toLocaleString("en-US"));
+ const fd=iso=>{if(!iso)return"";const p=String(iso).split("-");return p.length===3?bn(p[2]+"/"+p[1]+"/"+p[0]):iso};
+ const today=()=>new Date().toLocaleDateString("en-CA");
+ const WORKS=["🌾 ফিড তোলা","🪵 গুড়া/লিটার","🐔 মুরগি ধরা/তোলা","🧹 পরিষ্কার","🔧 মেরামত","📦 অন্যান্য"];
+ let work=WORKS[0],mode="day",open=true;
+ const L=b=>(b||state).partTime||[];
+ window.ptSumCards=function(card){
+  if(!L().length)return"";
+  const P=people(),e=ptEarned(state),p=P.reduce((s,x)=>s+x.p,0),due=e-p,n=P.length;
+  const wk=(typeof wageOn==="function"&&wageOn(state))?wageStats(state).earned:workersPaid(state);
+  return '<div class="hint" style="grid-column:1/-1;margin:8px 0 0;background:linear-gradient(135deg,#b45309,#78350f);color:#fff;font-weight:800;border:1.5px solid #ffffff55">🧑‍🔧 খণ্ডকালীন কর্মচারী ('+bn(n)+' জন)</div>'
+   +card("🧮","মোট মজুরি",money(e),"#fbbf24")+card("💵","এ পর্যন্ত দিয়েছি",money(p),"#3ddc84")
+   +(due>=0?card("⏳","বাকি দিতে হবে",money(due),due>0?"#ff9b70":""):card("⚠️","অগ্রিম দেওয়া",money(-due),"#ff7070"))
+   +card("👷","কর্মচারী মোট খরচ",money(wk+e),"#7dd3fc");
+ };
+ window.ptEarned=function(b){return L(b).filter(r=>r.kind==="work").reduce((s,r)=>s+(+r.amount||0),0)};
+ function people(){
+  const m={};
+  L().forEach(r=>{const o=m[r.name]=m[r.name]||{n:r.name,e:0,p:0,jobs:0};if(r.kind==="work"){o.e+=+r.amount||0;o.jobs++}else o.p+=+r.amount||0});
+  return Object.values(m).sort((x,y)=>(y.e-y.p)-(x.e-x.p));
+ }
+ function setup(){
+  const w=document.getElementById("workers");if(!w||document.getElementById("ptBox"))return;
+  const d=document.createElement("div");d.id="ptBox";w.appendChild(d);
+  const s=document.createElement("style");s.textContent=`
+  #ptBox .pt-h{display:flex;align-items:center;gap:10px;margin:22px 0 10px;padding:11px 12px;border-radius:14px;background:linear-gradient(135deg,#b45309,#78350f);border:1.5px solid #ffffff55;color:#fff;font-weight:900;font-size:16px}
+  #ptBox .pt-h small{margin-left:auto;font-weight:600;font-size:11px;opacity:.9}
+  #ptBox .pt-card{background:linear-gradient(160deg,#0f5a3a,#07281c);border:1.5px solid #ffffff2e;border-radius:16px;padding:12px;margin-bottom:10px;color:#fff}
+  #ptBox .pt-ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  #ptBox .pt-ch button,#ptBox .pt-tg button{padding:8px 11px;border-radius:20px;border:1.5px solid #ffffff44;background:#ffffff12;color:#fff;font:inherit;font-size:13px}
+  #ptBox .pt-ch button.on{background:#fff;color:#064e2f;font-weight:800}
+  #ptBox .pt-tg{display:flex;gap:6px;margin:6px 0 10px}#ptBox .pt-tg button{flex:1;border-radius:12px;font-weight:800}
+  #ptBox .pt-tg button.on{background:linear-gradient(135deg,#f59e0b,#b45309);border-color:#fff}
+  #ptBox label{color:#fff;font-size:13px;display:block;margin-bottom:8px}
+  #ptBox input{width:100%;margin-top:4px;padding:11px;border-radius:12px;border:0;font:inherit;font-size:16px;background:#fff;color:#111;box-sizing:border-box}
+  #ptBox .pt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #ptBox .pt-pv{background:#ffffff1c;border-radius:10px;padding:8px 10px;margin:4px 0 10px;font-size:13.5px;font-weight:700}
+  #ptBox .pt-go{width:100%;padding:12px;border:0;border-radius:13px;background:linear-gradient(135deg,#16a34a,#065f46);color:#fff;font:inherit;font-weight:800;font-size:15.5px;border:1.5px solid #ffffff66}
+  #ptBox .pt-go.pay{background:linear-gradient(135deg,#2563eb,#1e3a8a)}
+  #ptBox .pt-p{padding:10px 0;border-top:1px solid #ffffff22}.pt-p:first-child{border:0}
+  #ptBox .pt-p b{font-size:15px}#ptBox .pt-p small{display:block;opacity:.85;font-size:12px}
+  #ptBox .pt-n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+  #ptBox .pt-n div{border-radius:11px;padding:6px 4px;text-align:center;font-size:11px;border:1.5px solid #ffffff44}
+  #ptBox .pt-n b{display:block;font-size:14px}
+  #ptBox .pt-n .a{background:#1e4d8c}#ptBox .pt-n .b{background:#12804f}#ptBox .pt-n .c{background:#16a34a}#ptBox .pt-n .c.d{background:#dc2626}
+  #ptBox .pt-it{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff22;font-size:13px}
+  #ptBox .pt-it .l{flex:1;min-width:0}#ptBox .pt-it .l small{display:block;opacity:.8;font-size:11.5px}
+  #ptBox .pt-it .r{font-weight:800;white-space:nowrap}#ptBox .pt-it .w .r{color:#fcd34d}#ptBox .pt-it .y .r{color:#86efac}
+  #ptBox .pt-it button{border:0;background:transparent;font-size:17px;color:#fff}
+  #ptBox .pt-em{text-align:center;opacity:.8;font-size:13px;padding:8px}
+  `;document.head.appendChild(s);
+ }
+ function pv(){
+  const el=document.getElementById("ptPv");if(!el)return;
+  const t=mode==="day"?num(document.getElementById("ptDays").value)*num(document.getElementById("ptRate").value):num(document.getElementById("ptAmt").value);
+  el.textContent=t>0?"মোট মজুরি: "+T(t):"মজুরি লিখলে মোট দেখাবে";
+ }
+ function draw(){
+  setup();const box=document.getElementById("ptBox");if(!box)return;
+  const keep={};["ptName","ptDate","ptDays","ptRate","ptAmt","ptNote","ptPN","ptPD","ptPA"].forEach(i=>{const e=document.getElementById(i);if(e)keep[i]=e.value});
+  const P=people(),tE=ptEarned(state),tP=P.reduce((s,x)=>s+x.p,0);
+  const names=P.map(x=>'<option value="'+E(x.n)+'">').join("");
+  let h='<div class="pt-h">🧑‍🔧 খণ্ডকালীন কর্মচারী<small>খরচ ব্যাচের কর্মচারী খরচে যোগ হয়</small></div>';
+  h+='<div class="pt-card"><div class="pt-tg"><button type="button" class="'+(mode==="day"?"on":"")+'" onclick="ptMode(\'day\')">📅 দিন হিসাবে</button><button type="button" class="'+(mode==="job"?"on":"")+'" onclick="ptMode(\'job\')">🔨 কাজ হিসাবে</button></div>';
+  h+='<div class="pt-ch">'+WORKS.map((x,i)=>'<button type="button" class="'+(x===work?"on":"")+'" onclick="ptWork('+i+')">'+x+'</button>').join("")+'</div>';
+  h+='<datalist id="ptNames">'+names+'</datalist><div class="pt-row"><label>নাম<input id="ptName" list="ptNames" placeholder="কর্মচারীর নাম"></label><label>তারিখ<input id="ptDate" type="date" value="'+today()+'"></label></div>';
+  h+=mode==="day"?'<div class="pt-row"><label>কত দিন<input id="ptDays" type="number" inputmode="decimal" value="1" oninput="ptPv()"></label><label>দিনে কত টাকা<input id="ptRate" type="number" inputmode="decimal" placeholder="৳" oninput="ptPv()"></label></div>':'<label>এই কাজে মোট কত টাকা<input id="ptAmt" type="number" inputmode="decimal" placeholder="৳" oninput="ptPv()"></label>';
+  h+='<label>মন্তব্য (ঐচ্ছিক)<input id="ptNote" maxlength="60"></label><div class="pt-pv" id="ptPv"></div><button type="button" class="pt-go" onclick="ptAdd()">➕ কাজ যোগ করো</button></div>';
+  h+='<div class="pt-h" style="background:linear-gradient(135deg,#1e4d8c,#14325c)">👥 কার কত পাওনা<small>মোট মজুরি '+T(tE)+' · দেওয়া '+T(tP)+'</small></div><div class="pt-card">';
+  h+=P.length?P.map(x=>{const due=x.e-x.p;return '<div class="pt-p"><b>'+E(x.n)+'</b><small>'+bn(x.jobs)+'টি কাজ</small><div class="pt-n"><div class="a">মোট মজুরি<b>'+T(x.e)+'</b></div><div class="b">দেওয়া<b>'+T(x.p)+'</b></div><div class="c'+(due>0?" d":"")+'">'+(due<0?"অগ্রিম":"বাকি")+'<b>'+T(Math.abs(due))+'</b></div></div></div>'}).join(""):'<div class="pt-em">এখনও কোনো খণ্ডকালীন কাজ লেখা হয়নি</div>';
+  h+='</div>';
+  if(P.length){
+   h+='<div class="pt-card"><b>💵 টাকা দিলাম</b><div class="pt-row" style="margin-top:6px"><label>কাকে<input id="ptPN" list="ptNames"></label><label>কত টাকা<input id="ptPA" type="number" inputmode="decimal" placeholder="৳"></label></div><label>তারিখ<input id="ptPD" type="date" value="'+today()+'"></label><button type="button" class="pt-go pay" onclick="ptPay()">💵 টাকা দেওয়া লেখো</button></div>';
+  }
+  const hist=L().slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:String(b.id)>String(a.id)?1:-1);
+  h+='<div class="pt-card"><b>🕘 হিসাবের তালিকা</b>'+(hist.length?hist.map(r=>'<div class="pt-it '+(r.kind==="work"?"w":"y")+'"><div class="l"><b>'+E(r.name)+'</b> · '+(r.kind==="work"?E(r.work):"💵 টাকা দেওয়া")+'<small>'+fd(r.date)+(r.kind==="work"&&r.mode==="day"?" · "+bn(r.days)+" দিন × "+T(r.rate):"")+(r.note?" · "+E(r.note):"")+'</small></div><div class="r">'+(r.kind==="work"?"":"−")+T(r.amount)+'</div><button type="button" onclick="ptDel(\''+r.id+'\')">🗑</button></div>').join(""):'<div class="pt-em">কিছু নেই</div>')+'</div>';
+  box.innerHTML=h;
+  Object.keys(keep).forEach(i=>{const e=document.getElementById(i);if(e&&keep[i]!=="")e.value=keep[i]});
+  pv();
+ }
+ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ window.ptPv=pv;
+ window.ptMode=m=>{mode=m;draw()};
+ window.ptWork=i=>{work=WORKS[i];draw()};
+ window.ptAdd=function(){
+  const n=document.getElementById("ptName").value.trim(),dt=document.getElementById("ptDate").value||today(),note=document.getElementById("ptNote").value.trim();
+  let r={id:uid(),kind:"work",name:n,date:dt,work:work,mode:mode,note:note};
+  if(mode==="day"){r.days=num(document.getElementById("ptDays").value);r.rate=num(document.getElementById("ptRate").value);r.amount=r.days*r.rate}else r.amount=num(document.getElementById("ptAmt").value);
+  if(!n){showToast("নাম লেখো");return}
+  if(!(r.amount>0)){showToast("মজুরির টাকা লেখো");return}
+  (state.partTime=state.partTime||[]).push(r);save();showToast("✅ যোগ হয়েছে");
+  ["ptDays","ptRate","ptAmt","ptNote"].forEach(i=>{const e=document.getElementById(i);if(e)e.value=i==="ptDays"?"1":""});
+  render();
+ };
+ window.ptPay=function(){
+  const n=document.getElementById("ptPN").value.trim(),a=num(document.getElementById("ptPA").value),dt=document.getElementById("ptPD").value||today();
+  if(!n||!people().some(x=>x.n===n)){showToast("তালিকা থেকে নাম বেছে নাও");return}
+  if(!(a>0)){showToast("টাকার অঙ্ক লেখো");return}
+  (state.partTime=state.partTime||[]).push({id:uid(),kind:"pay",name:n,date:dt,amount:a});save();showToast("✅ লেখা হয়েছে");
+  document.getElementById("ptPA").value="";render();
+ };
+ window.ptDel=async function(id){
+  if(!await askConfirm("এই হিসাবটি মুছবেন?"))return;
+  state.partTime=L().filter(r=>r.id!==id);save();render();
+ };
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{draw()}catch(e){console.error(e)}return x};
+ try{draw()}catch(e){console.error(e)}
 })();
