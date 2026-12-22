@@ -992,7 +992,7 @@ function renderSummaries(){
  sumCards("farm",[["📅","বয়স",days()+" দিন"],["🐣","মোট বাচ্চা",fmt(chicks,0)],["🐔","বর্তমান আছে",fmt(live,0),"#3ddc84"],["☠️","মৃত",fmt(dead,0),"#ff7070"],["⚖️","মৃত্যুর হার",(chicks?(dead/chicks*100).toFixed(2):0)+"%"],["🛒","বিক্রিত",fmt(sold,0)],["💵","বাচ্চা ক্রয় খরচ",money(chicks*(+state.chickPrice||0)),"#fbbf24"]]);
  // মৃত বাচ্চা
  let d=state.deaths||[],worst=d.slice().sort((a,b)=>(+b.qty||0)-(+a.qty||0))[0];
- sumCards("deaths",[["☠️","মোট মৃত",fmt(dead,0),"#ff7070"],["⚖️","মৃত্যুর হার",(chicks?(dead/chicks*100).toFixed(2):0)+"%"],["🐔","বর্তমান আছে",fmt(live,0),"#3ddc84"],["📋","রেকর্ড সংখ্যা",d.length],["❗","প্রধান কারণ",topCount(d.map(r=>r.reason))],["📆","সবচেয়ে বেশি মৃত দিন",worst?(worst.date||"—")+" ("+worst.qty+" টি)":"—"]]);
+ sumCards("deaths",[["☠️","মৃত",fmt(dead,0),"#ff7070"],["⚖️","মৃত্যুর হার",(chicks?(dead/chicks*100).toFixed(2):0)+"%"],["🐔","বর্তমান আছে",fmt(live,0),"#3ddc84"],["📋","রেকর্ড সংখ্যা",d.length],["❗","প্রধান কারণ",topCount(d.map(r=>r.reason))],["📆","সবচেয়ে বেশি মৃত দিন",worst?(worst.date||"—")+" ("+worst.qty+" টি)":"—"]]);
  // কর্মচারী
  let w=state.workers||[],taken=workersPaid(),ws=wageStats(state);
  if(ws.on){let bal=ws.earned-taken;sumCards("workers",[["🗓️","হাজিরা (দিন)",ws.present+" / "+ws.total],["✂️","কাটা দিন",ws.absent,ws.absent?"#ff9b70":""],["💰","দৈনিক মজুরি",money(state.dailyWage)],["🧮","মোট প্রাপ্য",money(ws.earned),"#fbbf24"],["🧾","মোট নিয়েছে",money(taken),"#fbbf24"],[bal>=0?"⏳":"⚠️",bal>=0?"বাকি পাবে":"বেশি নিয়েছে",money(Math.abs(bal)),bal>=0?"#3ddc84":"#ff7070"]])}
@@ -2580,7 +2580,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v141";
+window.APP_VERSION="v142";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3374,10 +3374,10 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   }else if(ed)ed.remove();
   if(!n){if(mini)mini.remove();ban.classList.remove("has-mini");return}
   let dead=deathTotal()||(+state.dead||0),price=+state.chickPrice||0,live=livePcs();
-  let chips=[["💰","বাচ্চার মোট দাম",price>0?money(n*price):"—","hi"],["🐔","মোট অবশিষ্ট মুরগি",fmt(live,0)+" টি","hi"],["☠️","মোট মৃত",fmt(dead,0)+" টি",""],["📉","মৃত্যুর হার",(n?Math.round(dead/n*1000)/10:0)+"%",""]];
+  let chips=[["💰","বাচ্চার দাম",price>0?money(n*price):"—","hi"],["🐔","জীবিত মুরগি",fmt(live,0)+" টি","hi"],["☠️","মোট মৃত",fmt(dead,0)+" টি",""],["📉","মৃত্যুর হার",(n?Math.round(dead/n*1000)/10:0)+"%",""]];
   if(!mini){mini=document.createElement("div");mini.className="pg-mini m4";ban.appendChild(mini)}
   ban.classList.add("has-mini");
-  mini.innerHTML=chips.map(c=>'<div class="'+c[3]+'"><span>'+c[0]+' '+c[1]+'</span><b>'+esc(c[2])+'</b></div>').join("");
+  mini.innerHTML=chips.map((c,i)=>'<div class="t'+i+" "+c[3]+'"><span>'+c[0]+' '+c[1]+'</span><b>'+esc(c[2])+'</b></div>').join("");
  }
  const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{upd()}catch(e){console.error(e)}return x};
  window.addEventListener("load",()=>{try{upd()}catch(e){}});
@@ -4361,4 +4361,31 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  };
  const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{draw()}catch(e){console.error(e)}return x};
  try{draw()}catch(e){console.error(e)}
+})();
+
+
+/* ══════ 🍽️ দৈনিক খাবার: ইনপুট ওপরে, সারাংশ নিচে ══════ */
+(function(){
+ function order(){
+  const pg=document.getElementById("dailyfeed");if(!pg)return;
+  const ch=[...pg.children];
+  const find=f=>ch.find(f);
+  const ban=find(e=>e.classList.contains("pg-banner")),
+   hint=find(e=>e.classList.contains("hint")),
+   secs=ch.filter(e=>e.classList.contains("section")),
+   form=find(e=>e.classList.contains("form")),
+   cards=document.getElementById("dfCards"),stock=document.getElementById("dfStockBox"),
+   secIn=secs.find(e=>/যোগ করুন/.test(e.textContent)),secSum=secs.find(e=>/সারাংশ/.test(e.textContent));
+  if(!form||!secIn||!secSum||!cards)return;
+  /* ইতিমধ্যে ঠিক ক্রমে থাকলে কিছু করি না */
+  const idx=e=>[...pg.children].indexOf(e);
+  if(idx(form)<idx(secSum)&&idx(secIn)<idx(secSum)&&(!stock||idx(stock)>idx(cards)))return;
+  let ref=ban||null;
+  const put=e=>{if(!e)return;if(ref)ref.after(e);else pg.prepend(e);ref=e};
+  put(secIn);put(form);put(hint);put(secSum);put(cards);put(stock);
+ }
+ const r0=window.render;
+ window.render=function(){const x=r0.apply(this,arguments);try{order()}catch(e){console.error(e)}return x};
+ window.addEventListener("load",()=>{try{order()}catch(e){}});
+ try{order()}catch(e){}
 })();
