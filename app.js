@@ -2580,7 +2580,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v142";
+window.APP_VERSION="v143";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -4388,4 +4388,178 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  window.render=function(){const x=r0.apply(this,arguments);try{order()}catch(e){console.error(e)}return x};
  window.addEventListener("load",()=>{try{order()}catch(e){}});
  try{order()}catch(e){}
+})();
+
+
+/* ══════ 🩺 লক্ষণ দিয়ে সম্ভাব্য রোগ খোঁজা ══════ */
+(function(){
+ const GR=[
+  ["🫁 শ্বাস",[["হাঁচি-কাশি",["হাঁচি","কাশি"]],["ঘড়ঘড় শব্দ",["ঘড়ঘড়","ঘরঘর"]],["হাঁ করে শ্বাস",["হাঁ করে","শ্বাসকষ্ট"]],["নাক-চোখ দিয়ে পানি",["সর্দি","চোখে পানি","চোখ দিয়ে পানি","নাক-চোখ"]]]],
+  ["💩 পায়খানা",[["সাদা পায়খানা",["সাদা চুন","সাদা পানি","সাদা পাতলা","সাদা"]],["সবুজ পায়খানা",["সবুজ"]],["রক্ত মেশানো পায়খানা",["রক্ত মেশানো","রক্তমাখা","রক্তাক্ত পায়খানা","রক্ত"]],["পাতলা পানির মতো",["পানির মতো","পাতলা পায়খানা"]]]],
+  ["🧠 স্নায়ু ও পা",[["ঘাড় বাঁকা",["ঘাড় বাঁকা","ঘাড় বাঁকানো","মোচড়"]],["কাঁপুনি",["কাঁপুনি"]],["হাঁটতে পারে না / খোঁড়ায়",["হাঁটতে না পারা","খুঁড়িয়ে","খোঁড়া","অবশ"]],["চক্কর দেওয়া",["চক্কর"]]]],
+  ["👀 চেহারা",[["ঝুঁটি-মুখ ফোলা",["ফোলা","ফুলে"]],["ঝিমানো / পালক এলোমেলো",["ঝিমা","এলোমেলো","পালক খাড়া"]],["খাবার কমে গেছে",["খাবার কমে","খাবার কম","খাবার না","খাবার বন্ধ","খাবার-পানি"]],["ঝুঁটি ফ্যাকাশে/নীলচে",["ফ্যাকাশে","নীলচে"]]]],
+  ["☠️ মৃত্যু ও বাড়ন",[["হঠাৎ অনেক মরছে",["হঠাৎ"]],["বাড়ন কম / রোগা",["বাড়ন","রোগা"]],["পেট ফোলা / পানি জমা",["পেট ফোলা","পানি জমা"]],["বাচ্চার নাভি ফোলা/পচা",["নাভি"]]]]
+ ];
+ const PM=[
+  ["🟤 লিভার (কলিজা)",["লিভার","হেপাটাইটিস"],[["ফ্যাকাশে / হলদে",["ফ্যাকাশে","হলদে","হলুদ"]],["ফোলা / বড়",["ফোলা"]],["সাদা ছোট দাগ বা গুটি",["সাদা"]],["উপরে পনির / চুনের মতো আবরণ",["আবরণ"]],["সবুজ-কালচে ছোপ",["সবুজ","কালচে","ছোপ"]],["রক্তের ছোট বিন্দু",["রক্ত"]],["ছোট, শক্ত বা নরম",["সঙ্কুচিত","শক্ত","নরম"]]]],
+  ["❤️ হৃদপিণ্ড",["হৃদপিণ্ড","পেরিকার্ড"],[["চারপাশে সাদা-হলুদ আবরণ",["আবরণ"]],["চারপাশে পানি জমা",["পানি"]],["রক্তের বিন্দু",["রক্ত"]],["সাদা গুটি",["গুটি"]],["বড় / ফোলা",["ফোলা","বড়"]],["ফ্যাকাশে",["ফ্যাকাশে"]]]],
+  ["🌬️ শ্বাসনালী (ট্রাকিয়া)",["ট্রাকিয়া"],[["লাল / রক্তে ভরা",["রক্ত","লাল"]],["ফেনা",["ফেনা"]],["পনিরের মতো আবরণ বা গুটি",["আবরণ","গুটি"]],["শ্লেষ্মা / প্রদাহ",["শ্লেষ্মা","প্রদাহ"]]]],
+  ["🫁 ফুসফুস",["ফুসফুস"],[["লালচে / রক্ত জমা",["লালচে","রক্ত"]],["জমাট বাঁধা",["জমাট"]],["সাদা-ধূসর বা হলদে গুটি",["গুটি"]],["পানি জমা",["পানি"]]]],
+  ["💨 এয়ারস্যাক",["এয়ারস্যাক"],[["ঘোলাটে",["ঘোলা"]],["ফেনা",["ফেনা"]],["পনিরের মতো আবরণ",["পনির","আবরণ"]],["সবুজ-ধূসর মখমল (ছত্রাক)",["মখমল","ছত্রাক"]]]],
+  ["🍽️ গ্রন্থিল পাকস্থলী ও জিজার্ড",["প্রোভেন্ট্রিকুলাস","জিজার্ড","পাকস্থলী"],[["গ্রন্থির মাথায় রক্তবিন্দু",["রক্তবিন্দু","রক্তের বিন্দু"]],["রক্তক্ষরণ",["রক্তক্ষরণ"]],["খোসা উঠে আসা",["খোসা"]],["সাদা গুটি",["গুটি"]],["ফ্যাকাশে পেশি",["ফ্যাকাশে"]],["খাবার কম / শুকনো",["কম","শুকনো"]]]],
+  ["🧵 অন্ত্র ও সিকা (অন্ধান্ত্র)",["অন্ত্র","সিকা","ক্ষুদ্রান্ত্র","পেয়ার্স"],[["রক্তে ভরা",["রক্ত"]],["আলসার / ক্ষত",["আলসার","ক্ষত"]],["ফোলা, দেয়াল পুরু",["ফোলা","পুরু"]],["গ্যাস বা পানি ভরা",["গ্যাস","পানি"]],["পনিরের মতো ঝিল্লি",["পনির","ঝিল্লি"]],["বাইরে সাদা ছোপ",["সাদা"]],["কালচে, দুর্গন্ধ",["কালচে","দুর্গন্ধ"]]]],
+  ["🫘 কিডনি",["কিডনি","ইউরেটার"],[["ফ্যাকাশে",["ফ্যাকাশে"]],["ফোলা",["ফোলা"]],["সাদা চুনের মতো ইউরেট জমা",["ইউরেট","চুন"]]]],
+  ["🛡️ বার্সা, থাইমাস ও স্প্লিন",["বার্সা","থাইমাস","স্প্লিন"],[["ফোলা / জেলির মতো আবরণ",["ফোলা","জেলি"]],["ছোট ও সঙ্কুচিত",["ছোট","সঙ্কুচিত"]],["রক্তক্ষরণ",["রক্তক্ষরণ"]],["ছোট সাদা দাগ",["সাদা"]]]],
+  ["💪 পেশি ও চামড়ার নিচে",["পেশি","চামড়া"],[["রক্তক্ষরণ / রক্তের দাগ",["রক্ত"]],["ফ্যাকাশে",["ফ্যাকাশে","রক্তশূন্য"]],["সবুজ-নীল তরল",["তরল"]],["সাদা-ধূসর রেখা",["রেখা"]],["ক্ষত বা পচা",["ক্ষত","পচা"]]]],
+  ["🐣 নাভি ও কুসুম থলি",["কুসুম থলি","নাভি"],[["কুসুম থলি শোষেনি",["না শোষা"]],["পচা / সবুজ-হলুদ / ছানাকাটা",["পচা","সবুজ","কালচে","ছানা"]],["নাভি ফোলা, পুঁজ",["পুঁজ","ফোলা"]]]],
+  ["🫧 পেট (পেটের ভেতর)",["পেট","পেরিটোনাইটিস"],[["পানি / তরল জমা",["পানি","তরল"]],["পুঁজ, দুর্গন্ধ",["পুঁজ"]],["শুধু খাবারে ভরা",["খাবারে"]]]],
+  ["🧠 মগজ",["মগজ","সেরিবেলাম"],[["নরম / ফোলা",["নরম","ফোলা"]],["রক্ত জমা",["রক্ত"]],["ফোড়া",["ফোড়া"]]]],
+  ["🦴 হাড় ও সন্ধি (জয়েন্ট)",["হাড়","সন্ধি","জয়েন্ট","টিবিয়া","মজ্জা"],[["নরম, রাবারের মতো বাঁকা",["নরম","বাঁকা"]],["সন্ধি ফোলা, পুঁজ বা তরল",["ফোলা","পুঁজ","তরল"]],["সাদা চকের মতো জমা",["চক","সাদা"]],["মজ্জা ফ্যাকাশে বা হলদে",["ফ্যাকাশে","হলদে"]]]],
+  ["🥚 ডিম্বাশয় (লেয়ার)",["ডিম্বাশয়"],[["কুসুম ফেটে বা রক্তাক্ত",["কুসুম","ক্ষতি"]]]],
+  ["👁️ চোখ ও পায়ের তলা",["চোখ","পায়ের তলা"],[["ঘোলা, লাল বা ক্ষত",["ঘোলা","লাল","ক্ষত","পুঁজ"]],["পায়ের তলায় পোড়া ঘা",["ঘা"]]]],
+  ["🐔 সারা শরীর ও ক্রপ",["সাধারণ","অন্যান্য","শরীর","ক্রপ"],[["শরীর ফ্যাকাশে",["ফ্যাকাশে"]],["শুকনো, মাংস কালচে",["শুকনো"]],["দ্রুত পচে যায়",["পচে"]],["ক্রপ খালি",["খালি"]]]]
+ ];
+ const psel=new Set();let pOpen=-1;
+ function pmHit(d,pi,fi){const o=PM[pi][1],f=PM[pi][2][fi][1];return (d.pm||[]).some(x=>o.some(w=>x[0].includes(w))&&f.some(w=>x[1].includes(w)))}
+ const sel=new Set();
+ let hay=null;
+ function H(){if(hay)return hay;hay=DIS_DATA.map(d=>{const l=(d.l||[]).map(g=>g[0]+" "+g[1].join(" ")).join(" ");const pmx=(d.pm||[]).map(x=>x[0]+" "+x[1]).join(" ");return{s:String(d.n+" "+(d.s||"")),l:l+" "+pmx}});return hay}
+ let txt="";
+ const STOP=new Set("হয়ে গেছে আছে করছে হচ্ছে হয়েছে না খুব একটু কিছু মুরগি মুরগী মুরগিগুলো থেকে দিয়ে এবং আর সব অনেক এখন আমার আমি হয় করে করা যাচ্ছে দেখা যায় দেখছি পড়ছে পরছে".split(" "));
+ const SYN=[["ঝিম","ঝিমা"],["কাঁপ","কাঁপুনি"],["হাঁচ","হাঁচি"],["কাশ","কাশি"],["খোঁড়","খোঁড়া"],["খুঁড়","খুঁড়িয়ে"],["ফুল","ফুলে"],["ফোল","ফোলা"],["মর","মৃত"],["পাতল","পাতলা"],["সবুজ","সবুজ"],["রক্ত","রক্ত"],["ঘড়","ঘড়ঘড়"]];
+ function toks(){const r=[];txt.replace(/[,।.;:!?\/()]/g," ").split(/\s+/).map(w=>w.trim()).filter(w=>w.length>=2&&!STOP.has(w)).forEach(w=>{
+  const y=SYN.find(x=>w.startsWith(x[0]));
+  if(y){r.push(y[1]);return}
+  r.push(w.length>5?w.slice(0,w.length-2):(w.length>4?w.slice(0,w.length-1):w))});return r}
+ function score(){
+  const out=[];const h=H(),T=toks();
+  DIS_DATA.forEach((d,i)=>{let sc=0,hit=[];
+   sel.forEach(k=>{const [g,j]=k.split("_"),it=GR[g][1][j],kw=it[1];
+    let m=0;if(kw.some(w=>h[i].s.includes(w)))m=2;else if(kw.some(w=>h[i].l.includes(w)))m=1;
+    if(m){sc+=m;hit.push(it[0])}});
+   psel.forEach(k=>{const [pi,fi]=k.split("_").map(Number);if(pmHit(d,pi,fi)){sc+=3;hit.push("🔪 "+PM[pi][0].replace(/^\S+\s/,"")+": "+PM[pi][2][fi][0])}});
+   T.forEach(w=>{let m=0;if(h[i].s.includes(w))m=2;else if(h[i].l.includes(w))m=1;if(m){sc+=m;hit.push("“"+w+"”")}});
+   if(sc)out.push({d,i,sc,hit})});
+  out.sort((a,b)=>b.sc-a.sc||(b.d.urgent?1:0)-(a.d.urgent?1:0));
+  return out;
+ }
+ function draw(){
+  const box=document.getElementById("symBox");if(!box)return;
+  let h='<div class="sy-t">🔍 লক্ষণ দিয়ে সম্ভাব্য রোগ দেখুন</div><div class="sy-s">নিচে লিখুন, অথবা লক্ষণের বোতামে চাপ দিন (একাধিক বাছতে পারেন)</div>'+
+   '<input id="symTxt" class="sy-in" type="text" placeholder="✍️ লিখুন: যেমন সাদা পায়খানা, ঝিমাচ্ছে, লিভারে সাদা দাগ" value="'+esc(txt)+'" oninput="symTx(this.value)">';
+  GR.forEach((g,gi)=>{h+='<div class="sy-g"><b>'+g[0]+'</b><div class="sy-c">'+g[1].map((it,ji)=>'<button type="button" class="sy-b'+(sel.has(gi+"_"+ji)?" on":"")+'" onclick="symTog('+gi+','+ji+')">'+it[0]+'</button>').join("")+'</div></div>'});
+  h+='<div class="sy-pmh">🔪 মরা মুরগি কেটে দেখলে কী পেলেন? (পোস্টমর্টেম)</div><div class="sy-s">যে অঙ্গে চাপ দিন, তারপর যা দেখেছেন সেটা বাছুন</div><div class="sy-og">';
+  PM.forEach((o,pi)=>{let c=0;psel.forEach(k=>{if(+k.split("_")[0]===pi)c++});h+='<button type="button" class="sy-o'+(pOpen===pi?" open":"")+(c?" has":"")+'" onclick="pmOrg('+pi+')">'+o[0]+(c?' <em>'+c+'</em>':'')+'</button>';
+   if(pOpen===pi)h+='<div class="sy-of">'+o[2].map((f,fi)=>'<button type="button" class="sy-b'+(psel.has(pi+"_"+fi)?" on":"")+'" onclick="pmTog('+pi+','+fi+')">'+f[0]+'</button>').join("")+'</div>'});
+  h+='</div>';
+  h+='<div id="symRes"></div>';
+  box.innerHTML=h;res();
+ }
+ function res(){
+  const box=document.getElementById("symRes");if(!box)return;
+  const n=sel.size+psel.size+toks().length;let h="";
+  if(n){
+   const R=score(),mx=(sel.size+toks().length)*2+psel.size*3;
+   h+='<div class="sy-bar"><span>লক্ষণ: <b>'+n+'টি</b></span><button type="button" onclick="symClr()">✖ মুছুন</button></div>';
+   if(!R.length)h+='<div class="sy-r">কোনো মিল পাওয়া যায়নি। অন্যভাবে লিখে বা বোতাম বেছে দেখুন, নইলে ডাক্তারকে দেখান।</div>';
+   else{h+='<div class="sy-h">সম্ভাব্য রোগ (বেশি মিল থেকে কম)</div>';
+    R.slice(0,5).forEach(x=>{const p=Math.min(100,Math.round(x.sc/mx*100));
+     h+='<div class="sy-r'+(x.d.urgent?" u":"")+'"><div class="sy-n">'+(x.d.e||"🩺")+' '+esc(x.d.n)+(x.d.urgent?' <i>🚨 জরুরি</i>':'')+'</div>'+
+      '<div class="sy-p"><div style="width:'+p+'%"></div></div><small>মিল: '+p+'% • মিলেছে: '+x.hit.map(esc).join(", ")+'</small>'+
+      '<div class="sy-a">'+esc((x.d.r||"").slice(0,150))+((x.d.r||"").length>150?"…":"")+'</div>'+
+      '<button type="button" onclick="symOpen('+x.i+')">📖 পুরো বিবরণ ও ওষুধ</button></div>'});
+    h+='<div class="sy-w">⚠️ এটা শুধু লক্ষণ মিলিয়ে ধারণা, নিশ্চিত রোগ নির্ণয় নয়। একই লক্ষণ অনেক রোগে হয়। মরা মুরগি কেটে দেখা ও ডাক্তারের পরামর্শ ছাড়া ওষুধ দেবেন না। বেশি মরতে থাকলে সাথে সাথে প্রাণিসম্পদ ডাক্তারকে জানান।</div>'}
+  }
+  box.innerHTML=h;
+ }
+ window.symTx=v=>{txt=v;res()};
+ window.symTog=(g,j)=>{const k=g+"_"+j;sel.has(k)?sel.delete(k):sel.add(k);draw()};
+ window.symClr=()=>{sel.clear();psel.clear();txt="";draw()};
+ window.pmOrg=i=>{pOpen=pOpen===i?-1:i;draw()};
+ window.pmTog=(p,f)=>{const k=p+"_"+f;psel.has(k)?psel.delete(k):psel.add(k);draw()};
+ window.symOpen=i=>{const d=DIS_DATA[i];const inp=document.getElementById("disSearch");if(inp)inp.value=d.n;disSearch(d.n);const l=document.getElementById("disList");if(l)setTimeout(()=>l.scrollIntoView({behavior:"smooth",block:"start"}),80)};
+ function init(){
+  const pg=document.getElementById("disease");if(!pg||document.getElementById("symBox"))return;
+  const inp=document.getElementById("disSearch");if(!inp)return;
+  const box=document.createElement("div");box.id="symBox";inp.parentNode.insertBefore(box,inp);
+  const st=document.createElement("style");st.textContent=`
+  #symBox{background:linear-gradient(165deg,#12804f,#064e2f 50%,#07281c);border:2px solid #ffffff55;border-top:7px solid #e11d48;border-radius:18px;padding:12px;margin:10px 0;color:#fff;box-shadow:0 8px 22px #0006}
+  #symBox .sy-t{font-size:16px;font-weight:800;color:#fde68a}#symBox .sy-s{font-size:12px;opacity:.85;margin:2px 0 8px}
+  #symBox .sy-in{width:100%;box-sizing:border-box;background:#fff!important;color:#111!important;border:2.5px solid #38bdf8!important;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;font-weight:700;margin-bottom:8px}
+  #symBox .sy-pmh{margin-top:12px;padding-top:10px;border-top:2px dashed #ffffff55;font-size:15px;font-weight:800;color:#fda4af}
+  #symBox .sy-og{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  #symBox .sy-o{text-align:left;border:1.5px solid #ffffff66;background:#ffffff14;color:#fff;border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  #symBox .sy-o.open{background:linear-gradient(135deg,#e11d48,#9f1239);border-color:#fff}
+  #symBox .sy-o.has:not(.open){border-color:#fbbf24}
+  #symBox .sy-o em{font-style:normal;background:#fbbf24;color:#111;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px}
+  #symBox .sy-of{display:flex;flex-wrap:wrap;gap:6px;background:#00000038;border-radius:12px;padding:8px;margin:0 0 4px}
+  #symBox .sy-g{margin-bottom:7px}#symBox .sy-g>b{font-size:12.5px;color:#bdf5d2}
+  #symBox .sy-c{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  #symBox .sy-b{border:1.5px solid #ffffff66;background:#ffffff1a;color:#fff;border-radius:99px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+  #symBox .sy-b.on{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fff;font-weight:800}
+  #symBox .sy-bar{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:13px}
+  #symBox .sy-bar button{border:0;background:#ffffff26;color:#fff;border-radius:9px;padding:5px 10px;font:inherit;font-size:12px}
+  #symBox .sy-h{font-weight:800;font-size:13.5px;color:#fde68a;margin:6px 0}
+  #symBox .sy-r{background:#fff;color:#111;border-radius:14px;padding:10px;margin-bottom:8px;border-left:6px solid #2563eb}
+  #symBox .sy-r.u{border-left-color:#dc2626;background:#fff1f2}
+  #symBox .sy-n{font-weight:800;font-size:14px}#symBox .sy-n i{font-style:normal;color:#dc2626;font-size:12px}
+  #symBox .sy-p{height:8px;background:#e5e7eb;border-radius:9px;margin:6px 0;overflow:hidden}#symBox .sy-p div{height:100%;background:linear-gradient(90deg,#16a34a,#f59e0b)}
+  #symBox .sy-r small{display:block;color:#444;font-size:11.5px}
+  #symBox .sy-a{font-size:12.5px;color:#222;margin:6px 0;line-height:1.5}
+  #symBox .sy-r button{border:0;background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px}
+  #symBox .sy-w{font-size:11.5px;color:#fde68a;line-height:1.55;margin-top:6px}`;
+  document.head.appendChild(st);draw();
+ }
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{init()}catch(e){console.error(e)}return x};
+ window.addEventListener("load",()=>{try{init()}catch(e){}});
+ try{init()}catch(e){}
+})();
+
+
+/* ══════ 📋 টেবিল/তালিকা ভাঁজ করার ব্যবস্থা ══════ */
+(function(){
+ const KEY="bpfTbFold",SKIP={report:1,analysis:1,batchcmp:1,daycmp:1};
+ let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){S={}}
+ const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+ function sv(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+ function lbl(w){
+  let p=w.previousElementSibling;
+  while(p){if(p.matches&&p.matches(".section"))return p.textContent.replace(/[▾▸]/g,"").replace(/\s+/g," ").trim().slice(0,30);p=p.previousElementSibling}
+  const pr=w.parentElement&&w.parentElement.closest(".exp-block");if(pr){const s=pr.querySelector(".section");if(s)return s.textContent.replace(/\s+/g," ").trim().slice(0,30)}
+  return "list";
+ }
+ function apply(){
+  document.querySelectorAll("section.page .wrap").forEach(w=>{
+   const pg=w.closest("section.page");if(!pg||SKIP[pg.id]||w.closest(".modal,.mbox,#summaryModal"))return;
+   if(!w.querySelector("table"))return;
+   const rows=w.querySelectorAll("tbody tr").length;
+   let bar=w.previousElementSibling;if(bar&&!bar.classList.contains("tb-fold"))bar=null;
+   w.classList.remove("tbf-h");
+   const hid=pg.classList.contains("active")&&getComputedStyle(w).display==="none";
+   if(!rows||w.classList.contains("md-old")||hid){if(bar)bar.remove();return}
+   const key=pg.id+"|"+lbl(w);
+   const closed=S[key]!==0;   // শুরুতে বন্ধ
+   if(!bar){bar=document.createElement("button");bar.type="button";bar.className="tb-fold";w.parentNode.insertBefore(bar,w)}
+   bar.dataset.k=key;
+   bar.innerHTML='<span>'+(closed?"▸":"▾")+'</span> 📋 '+(closed?"তালিকা দেখুন":"তালিকা লুকান")+' <em>'+bn(rows)+'টি</em>';
+   bar.classList.toggle("open",!closed);
+   w.classList.toggle("tbf-h",closed);
+  });
+ }
+ document.addEventListener("click",function(e){
+  const b=e.target.closest(".tb-fold");if(!b)return;
+  const k=b.dataset.k;S[k]=(S[k]!==0)?0:1;sv();apply();
+ },true);
+ const st=document.createElement("style");st.textContent=`
+ .tbf-h{display:none!important}
+ .tb-fold{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 8px;padding:11px 14px;border-radius:14px;border:2px solid #ffffff66;background:linear-gradient(135deg,#1d4ed8,#0b2a6b);color:#fff;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px #0005;-webkit-tap-highlight-color:transparent}
+ .tb-fold span{width:26px;height:26px;border-radius:50%;background:#fbbf24;color:#111;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+ .tb-fold em{font-style:normal;margin-left:auto;background:#ffffff26;border-radius:99px;padding:2px 11px;font-size:13px;color:#fde68a}
+ .tb-fold.open{background:linear-gradient(135deg,#0f766e,#064e3b)}
+ @media print{.tbf-h{display:revert!important}.tb-fold{display:none!important}}`;
+ document.head.appendChild(st);
+ const r0=window.render;window.render=function(){const x=r0.apply(this,arguments);try{apply()}catch(e){console.error(e)}return x};
+ const g0=window.go;if(typeof g0==="function")window.go=function(){const x=g0.apply(this,arguments);try{apply()}catch(e){}return x};
+ window.addEventListener("load",()=>{try{apply()}catch(e){}});
+ try{apply()}catch(e){}
 })();
