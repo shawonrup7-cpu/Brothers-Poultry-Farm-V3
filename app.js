@@ -230,6 +230,8 @@ host.insertAdjacentHTML("beforeend",`<section id="sales" class="page"><div class
 <div class="section" style="margin:8px 0 4px;font-size:13px">⚖️ পাল্লা যোগ করুন</div>
 <div class="pl-row"><label>ওজন (কেজি)<input id="pallaWeight" type="number" min="0" step=".01" inputmode="decimal"></label><label>মুরগি সংখ্যা<input id="pallaQty" type="number" min="0" inputmode="numeric"></label><button class="add pl-btn" id="pallaBtn" onclick="addPalla()">➕ যোগ</button></div>
 <div class="wrap pl-wrap" style="margin-top:6px"><table><thead><tr><th>পাল্লা</th><th>ওজন</th><th>মুরগি</th><th>গড়/মুরগি</th><th></th></tr></thead><tbody id="pallaTempTable"></tbody></table></div>
+<button type="button" class="tbtn-light pl-full" id="retTog" onclick="toggleRet()" style="margin-top:8px">↩️ ফেরত আছে? (ক্রেতা কিছু ফেরত দিলে)</button>
+<div id="retBox" class="ret-box" style="display:none"><div class="ret-t">↩️ ফেরত নেওয়া মুরগি</div><div class="fields"><label>ফেরত মুরগি (টি)<input id="retQty" type="number" min="0" inputmode="numeric" oninput="renderTempPallas()"></label><label>ফেরত ওজন (কেজি)<input id="retWeight" type="number" min="0" step=".01" inputmode="decimal" oninput="renderTempPallas()"></label></div><div class="ret-n">মোট পাল্লা থেকে এটুকু বাদ যাবে। বাকিটার দাম হিসাব হবে।</div></div>
 <div class="section" style="margin:8px 0 4px;font-size:13px">💵 দাম ও পরিশোধ</div>
 <div class="fields"><label>দর/কেজি<input id="salesRate" type="number" step=".01" oninput="renderTempPallas()"></label><label>পরিশোধ কত<input id="salesPaid" type="number" min="0" step=".01" placeholder="যত টাকা পেয়েছেন" oninput="renderTempPallas()"></label></div><button class="tbtn-light pl-full" onclick="payFull()">✔️ সম্পূর্ণ পরিশোধ</button>
 <div id="pallaMoney" class="pl-money"></div>
@@ -262,32 +264,38 @@ function addPalla(){
  let q=+pallaQty.value||0,w=+pallaWeight.value||0;
  if(q<=0||w<=0){showToast("❌ মুরগির সংখ্যা ও ওজন (কেজি) দুটোই লিখুন");return}
  if(editPallaIdx>=0&&tempPallas[editPallaIdx]){tempPallas[editPallaIdx]={qty:q,weight:w};showToast("✅ পাল্লা "+(editPallaIdx+1)+" ঠিক হয়েছে")}
- else tempPallas.push({qty:q,weight:w});
+ else{tempPallas.push({qty:q,weight:w});stickyQty=q}
  editPallaIdx=-1;pallaBtn.textContent="➕ যোগ";
- pallaQty.value="";pallaWeight.value="";pallaWeight.focus();
+ pallaQty.value=stickyQty||"";pallaWeight.value="";pallaWeight.focus();
  renderTempPallas();
 }
-let editPallaIdx=-1;
+let editPallaIdx=-1,stickyQty="";
 function editPalla(i){let p=tempPallas[i];if(!p)return;editPallaIdx=i;pallaQty.value=p.qty;pallaWeight.value=p.weight;pallaBtn.textContent="✔️ ঠিক করুন";renderTempPallas();pallaWeight.focus();pallaWeight.scrollIntoView({block:"center",behavior:"smooth"})}
-function payFull(){let w=tempPallas.reduce((x,p)=>x+p.weight,0),r=+salesRate.value||0;if(!(w*r>0)){showToast('❌ আগে পাল্লা ও দর দিন');return}salesPaid.value=Math.round(w*r*100)/100;renderTempPallas()}
-function removePalla(i){tempPallas.splice(i,1);if(editPallaIdx===i){editPallaIdx=-1;pallaBtn.textContent="➕ যোগ";pallaQty.value="";pallaWeight.value=""}else if(editPallaIdx>i)editPallaIdx--;renderTempPallas()}
+function payFull(){let w=Math.max(0,tempPallas.reduce((x,p)=>x+p.weight,0)-retNow().weight),r=+salesRate.value||0;if(!(w*r>0)){showToast('❌ আগে পাল্লা ও দর দিন');return}salesPaid.value=Math.round(w*r*100)/100;renderTempPallas()}
+function removePalla(i){tempPallas.splice(i,1);if(editPallaIdx===i){editPallaIdx=-1;pallaBtn.textContent="➕ যোগ";pallaQty.value=stickyQty||"";pallaWeight.value=""}else if(editPallaIdx>i)editPallaIdx--;renderTempPallas()}
 function renderTempPallas(){
  pallaTempTable.innerHTML=tempPallas.length?tempPallas.map((p,i)=>[p,i]).reverse().map(([p,i])=>`<tr${i===editPallaIdx?' style="background:#fbbf2426"':''}><td>${i+1}</td><td>${p.weight} কেজি</td><td>${p.qty} টি</td><td>${(p.weight/p.qty||0).toFixed(2)} কেজি</td><td style="white-space:nowrap"><button class="edt" onclick="editPalla(${i})">✏️</button> <button class="del" onclick="removePalla(${i})">✕</button></td></tr>`).join(""):`<tr><td colspan="5" class="empty" style="padding:8px">এখনও কিছু নেই</td></tr>`;
- let totQty=tempPallas.reduce((s,p)=>s+p.qty,0),totWeight=tempPallas.reduce((s,p)=>s+p.weight,0);
+ let gQty=tempPallas.reduce((s,p)=>s+p.qty,0),gWeight=tempPallas.reduce((s,p)=>s+p.weight,0),rt=retNow();
+ let totQty=Math.max(0,gQty-rt.qty),totWeight=Math.max(0,+(gWeight-rt.weight).toFixed(3));
  let rate=+salesRate.value||0,totMoney=totWeight*rate;
  {let nv=document.querySelector("nav");pallaTotals.style.top=(nv?nv.getBoundingClientRect().height:0)+"px";let paid=+salesPaid.value||0,due=totMoney-paid,np=tempPallas.length,avg=totQty?totWeight/totQty:0;
   let bx=(l,v,c)=>`<div class="pl-b${c?" "+c:""}"><span>${l}</span><b>${v}</b></div>`;
-  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(4));let pm=document.getElementById("pallaMoney");if(pm)pm.innerHTML=bx("💰 মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"➕ অতিরিক্ত":"⏳ বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")}
+  pallaTotals.innerHTML=bx("পাল্লা",np)+bx("মুরগি",totQty+" টি")+bx("মোট কেজি",totWeight.toFixed(2))+bx("গড়/মুরগি",avg.toFixed(4));let pm=document.getElementById("pallaMoney");if(pm)pm.innerHTML=bx("💰 মোট টাকা",rate&&np?money(totMoney):"—","pl-g")+bx(due<0?"➕ অতিরিক্ত":"⏳ বাকি",rate&&np?money(Math.abs(due)):"—",due>0&&paid>=0&&rate&&np?"pl-r":"pl-g")+((rt.qty>0||rt.weight>0)?'<div class="pl-ret">↩️ ফেরত: <b>'+rt.qty+' টি • '+rt.weight+' কেজি</b> (মোট '+gQty+' টি, '+gWeight.toFixed(2)+' কেজি থেকে বাদ)'+((rt.qty>gQty||rt.weight>gWeight)?' <u>⚠️ ফেরত মোটের চেয়ে বেশি!</u>':'')+'</div>':"")}
 }
+function retNow(){let a=document.getElementById("retQty"),b=document.getElementById("retWeight");return{qty:Math.max(0,Math.round(+(a&&a.value)||0)),weight:Math.max(0,+(+(b&&b.value)||0).toFixed(3))}}
+function toggleRet(){let b=document.getElementById("retBox");if(!b)return;let o=b.style.display==="none";b.style.display=o?"block":"none";document.getElementById("retTog").textContent=o?"▾ ফেরতের ঘর বন্ধ করুন":"↩️ ফেরত আছে? (ক্রেতা কিছু ফেরত দিলে)";if(o){retQty.focus()}}
 function toggleDetails(i){let el=document.getElementById("pallaDetail"+i);if(el)el.style.display=el.style.display==="none"?"table-row":"none"}
 async function addSale(){
  if(!tempPallas.length){alert("অন্তত একটি পাল্লা যোগ করুন");return;}
  if(!(+salesRate.value>0)){alert("দর/কেজি লিখুন");return;}
- let qty=tempPallas.reduce((s,p)=>s+p.qty,0),weight=tempPallas.reduce((s,p)=>s+p.weight,0);
+ let gq=tempPallas.reduce((s,p)=>s+p.qty,0),gw=tempPallas.reduce((s,p)=>s+p.weight,0),rt=retNow();
+ if(rt.qty>gq||rt.weight>gw+1e-9){alert("ফেরত মুরগি/ওজন মোটের চেয়ে বেশি হতে পারে না");return;}
+ if((rt.qty>0)!==(rt.weight>0)){alert("ফেরতের জন্য মুরগির সংখ্যা ও ওজন দুটোই লিখুন");return;}
+ let qty=gq-rt.qty,weight=+(gw-rt.weight).toFixed(3);
  state.sales=state.sales||[];
  {let avail=livePcs();if(qty>avail&&!await askConfirm("⚠️ বিক্রির মুরগি ("+qty+" টি) বর্তমান মুরগির ("+avail+" টি) চেয়ে বেশি। তবুও সংরক্ষণ করবেন?"))return;}
- state.sales.push({date:salesDate.value||todayISO(),customer:salesCustomer.value.trim(),qty,weight,rate:+salesRate.value||0,paid:+salesPaid.value||0,pallas:tempPallas.slice()});
- tempPallas=[];editPallaIdx=-1;pallaBtn.textContent="➕ যোগ";salesCustomer.value="";salesPaid.value="";salesRate.value="";
+ state.sales.push({date:salesDate.value||todayISO(),customer:salesCustomer.value.trim(),qty,weight,rate:+salesRate.value||0,paid:+salesPaid.value||0,pallas:tempPallas.slice(),...(rt.qty>0?{ret:{qty:rt.qty,weight:rt.weight}}:{})});
+ tempPallas=[];editPallaIdx=-1;pallaBtn.textContent="➕ যোগ";salesCustomer.value="";salesPaid.value="";salesRate.value="";stickyQty="";pallaQty.value="";retQty.value="";retWeight.value="";retBox.style.display="none";retTog.textContent="↩️ ফেরত আছে? (ক্রেতা কিছু ফেরত দিলে)";
  save();render();renderTempPallas();showToast("✅ বিক্রি সংরক্ষণ হয়েছে");
 }
 
@@ -363,7 +371,7 @@ function renderTable(k){
 let a=state[k]||[];let el=document.getElementById(k+"Table");
 el.innerHTML=a.length?dsort(a).map(([r,i])=>`<tr><td>${r.date||""}</td><td>${r.name||""}</td><td>${r.qty||0}</td><td>${money(r.rate)}</td><td>${money((r.qty||0)*(r.rate||0))}</td><td style="white-space:nowrap"><button class="edt" onclick="openEdit('${k}',${i})">✏️</button><button class="del" onclick="del('${k}',${i})">মুছুন</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">এখনও কোনো হিসাব যোগ করা হয়নি</td></tr>`;
 }
-function renderSales(){if(!salesDate.value)salesDate.value=todayISO();salesTable.innerHTML=state.sales.length?dsort(state.sales).map(([r,i])=>{let tot=r.weight*r.rate;let paid=+r.paid||0;let due=tot-paid;let pallas=r.pallas||[];let pc=pallas.length;let detail=pallas.map((p,pi)=>[p,pi]).reverse().map(([p,pi])=>`<tr><td style="padding:4px 8px">পাল্লা ${pi+1}</td><td style="padding:4px 8px">${p.qty} টি</td><td style="padding:4px 8px">${p.weight} কেজি</td><td style="padding:4px 8px">গড়: ${(p.weight/p.qty||0).toFixed(2)} কেজি/মুরগি</td></tr>`).join("");let mainRow=`<tr><td>${r.date||""}</td><td>${r.customer||"—"}</td><td>${r.qty}${pc?` <span style="opacity:.6;font-size:11px">(${pc} পাল্লা)</span>`:""}</td><td>${r.weight}</td><td>${money(r.rate)}</td><td>${money(tot)}</td><td>${money(paid)}</td><td>${due>0?money(due):"—"}</td><td>${(r.weight/r.qty||0).toFixed(2)} কেজি</td><td>${pc?`<button class="tbtn-light" style="padding:5px 8px;font-size:11px;margin-right:4px" onclick="toggleDetails(${i})">বিস্তারিত</button>`:""}<button class="tbtn-light" style="padding:5px 8px;font-size:11px;margin-right:4px" onclick="memoOpen(${i})">🧾 মেমো</button><button class="edt" onclick="openEdit('sales',${i})">✏️</button><button class="del" onclick="del('sales',${i})">মুছুন</button></td></tr>`;let detailRow=pc?`<tr id="pallaDetail${i}" style="display:none"><td colspan="10" style="padding:0;background:#f7f9fa"><table style="width:100%;font-size:12px">${detail}</table></td></tr>`:"";return mainRow+detailRow}).join(""):`<tr><td colspan="10" class="empty">এখনও কিছু নেই</td></tr>`;
+function renderSales(){if(!salesDate.value)salesDate.value=todayISO();salesTable.innerHTML=state.sales.length?dsort(state.sales).map(([r,i])=>{let tot=r.weight*r.rate;let paid=+r.paid||0;let due=tot-paid;let pallas=r.pallas||[];let pc=pallas.length;let detail=pallas.map((p,pi)=>[p,pi]).reverse().map(([p,pi])=>`<tr><td style="padding:4px 8px">পাল্লা ${pi+1}</td><td style="padding:4px 8px">${p.qty} টি</td><td style="padding:4px 8px">${p.weight} কেজি</td><td style="padding:4px 8px">গড়: ${(p.weight/p.qty||0).toFixed(2)} কেজি/মুরগি</td></tr>`).join("")+(r.ret?`<tr style="color:#b91c1c"><td style="padding:4px 8px">↩️ ফেরত</td><td style="padding:4px 8px">${r.ret.qty} টি</td><td style="padding:4px 8px">${r.ret.weight} কেজি</td><td style="padding:4px 8px">মোট থেকে বাদ</td></tr>`:"");let mainRow=`<tr><td>${r.date||""}</td><td>${r.customer||"—"}</td><td>${r.qty}${pc?` <span style="opacity:.6;font-size:11px">(${pc} পাল্লা)</span>`:""}${r.ret?` <span style="color:#dc2626;font-size:11px">↩️${r.ret.qty}</span>`:""}</td><td>${r.weight}</td><td>${money(r.rate)}</td><td>${money(tot)}</td><td>${money(paid)}</td><td>${due>0?money(due):"—"}</td><td>${(r.weight/r.qty||0).toFixed(2)} কেজি</td><td>${(pc||r.ret)?`<button class="tbtn-light" style="padding:5px 8px;font-size:11px;margin-right:4px" onclick="toggleDetails(${i})">বিস্তারিত</button>`:""}<button class="tbtn-light" style="padding:5px 8px;font-size:11px;margin-right:4px" onclick="memoOpen(${i})">🧾 মেমো</button><button class="edt" onclick="openEdit('sales',${i})">✏️</button><button class="del" onclick="del('sales',${i})">মুছুন</button></td></tr>`;let detailRow=(pc||r.ret)?`<tr id="pallaDetail${i}" style="display:none"><td colspan="10" style="padding:0;background:#f7f9fa"><table style="width:100%;font-size:12px">${detail}</table></td></tr>`:"";return mainRow+detailRow}).join(""):`<tr><td colspan="10" class="empty">এখনও কিছু নেই</td></tr>`;
 let names=[...new Set(state.sales.map(r=>r.customer).filter(Boolean))];
 customerList.innerHTML=names.map(n=>`<option value="${n}">`).join("");
 {let a=allWeightStats(),h=document.getElementById("avgAllHint");if(h)h.innerHTML=a.q?`⚖️ <b>মোট গড় ওজন (পাইকারি + খুচরা + গিফট/নিজের): ${a.avg.toFixed(2)} কেজি/মুরগি</b><br>মোট ${fmt(a.q,0)} টি • মোট ওজন ${fmt(a.w)} কেজি`:""}
@@ -1214,7 +1222,7 @@ function saveEdit(){
  if(e.kind==="os"&&e.type==="feed")rec.qty=(+rec.bags||0)*(+rec.bagKg||0)+(+rec.loose||0);
  if(e.kind==="os"&&e.type==="chicken")rec.pcs=Math.round(+rec.pcs||0);
  if(e.kind==="gift")rec.qty=Math.round(+rec.qty||0);
- if(pallas){rec.pallas=pallas;rec.qty=pallas.reduce((s,p)=>s+p.qty,0);rec.weight=+pallas.reduce((s,p)=>s+p.weight,0).toFixed(3);}
+ if(pallas){rec.pallas=pallas;rec.qty=Math.max(0,pallas.reduce((s,p)=>s+p.qty,0)-(rec.ret?rec.ret.qty:0));rec.weight=Math.max(0,+(pallas.reduce((s,p)=>s+p.weight,0)-(rec.ret?rec.ret.weight:0)).toFixed(3));}
  if(e.kind==="deaths")state.dead=deathTotal();
  if(e.kind==="medicine"&&window._medG){let nm=medNorm(rec.name);if(nm){state.medGroups=state.medGroups||{};let au=medInfo(rec.name,true).g;if(window._medG===au)delete state.medGroups[nm];else state.medGroups[nm]=window._medG}}window._medG=undefined;
  save();render();renderTempPallas();closeEdit();showToast("✅ পরিবর্তন সংরক্ষণ হয়েছে");
@@ -4531,7 +4539,7 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  function apply(){
   document.querySelectorAll("section.page .wrap").forEach(w=>{
    const pg=w.closest("section.page");if(!pg||SKIP[pg.id]||w.closest(".modal,.mbox,#summaryModal"))return;
-   if(!w.querySelector("table"))return;
+   if(!w.querySelector("table")||w.classList.contains("pl-wrap")){const ob=w.previousElementSibling;if(ob&&ob.classList.contains("tb-fold"))ob.remove();w.classList.remove("tbf-h");return}
    const rows=w.querySelectorAll("tbody tr").length;
    let bar=w.previousElementSibling;if(bar&&!bar.classList.contains("tb-fold"))bar=null;
    w.classList.remove("tbf-h");
