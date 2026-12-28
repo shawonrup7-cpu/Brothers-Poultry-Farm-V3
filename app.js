@@ -1197,7 +1197,7 @@ function saveEdit(){
  if(e.kind==="batchName"||e.kind==="newBatch"){
   let nv=editBody.querySelector("[data-k]").value.trim();
   if(e.kind==="batchName"){if(!nv){alert("নাম দিন");return}let b=store.batches.find(x=>x.id===e.id);if(b)b.name=nv;save();render();closeEdit();showToast("✅ ব্যাচের নাম বদলানো হয়েছে");return}
-  let b=freshBatch(nv||"ব্যাচ "+(store.batches.length+1));store.batches.push(b);store.activeId=b.id;state=b;save();render();closeEdit();window.scrollTo(0,0);showToast("✅ নতুন ব্যাচ শুরু হয়েছে");return;
+  let b=freshBatch(nv||"ব্যাচ "+(store.batches.length+1));let carried=0;try{if(window.stockCarryTo)carried=window.stockCarryTo(state,b)}catch(e){}store.batches.push(b);store.activeId=b.id;state=b;save();render();closeEdit();window.scrollTo(0,0);showToast("✅ নতুন ব্যাচ শুরু হয়েছে"+(carried?" — আগের ব্যাচের বাকি ফিড স্টকে যোগ হয়েছে":""));return;
  }
  let sc=editSchema(e.kind,e.type,e.i);if(!sc||!sc.arr[e.i])return;
  let rec=sc.arr[e.i],vals={},pallas=null;
@@ -3607,7 +3607,15 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  const fd=iso=>{if(!iso)return"";const p=String(iso).split("-");return p.length===3?bn(p[2]+"/"+p[1]+"/"+p[0]):iso};
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
  const NAMES=["প্রি-স্টাটার","স্টাটার","গ্রোয়ার","ফিনিশার"];
- function S(){if(!store.stock||!Array.isArray(store.stock.log))store.stock={log:[]};return store.stock}
+ function S(){
+  /* স্টক এখন প্রতি ব্যাচে আলাদা। আগের সবার-জন্য-এক স্টক সবচেয়ে নতুন ব্যাচে সরানো হয় */
+  if(store.stock&&Array.isArray(store.stock.log)){
+   let nb=store.batches[store.batches.length-1];
+   if(nb&&(!nb.stock||!Array.isArray(nb.stock.log)||!nb.stock.log.length)){nb.stock={log:store.stock.log}}
+   delete store.stock;try{save()}catch(e){}
+  }else if(store.stock)delete store.stock;
+  if(!state.stock||!Array.isArray(state.stock.log))state.stock={log:[]};
+  return state.stock}
  let KIND="in",SEL=NAMES[0];
  const sec=document.createElement("section");sec.id="stock";sec.className="page";
  const nt=el("notes");nt.parentNode.insertBefore(sec,nt.nextSibling);
@@ -3647,6 +3655,12 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   L.forEach(x=>{const n=x.name||"ফিড";const o=by[n]=by[n]||{n:n,i:0,o:0};if(x.kind==="in"){o.i+=x.bags;ti+=x.bags}else{o.o+=x.bags;to+=x.bags}});
   return{by:by,ti:ti,to:to,rest:ti-to};
  }
+ window.stockCarryTo=function(from,to){
+  /* আগের ব্যাচে যে ফিড বাকি আছে সেটা নতুন ব্যাচে শুরুর স্টক হয়; না থাকলে ০ */
+  try{const by={};((from&&from.stock&&from.stock.log)||[]).forEach(x=>{const n=x.name||"ফিড";by[n]=(by[n]||0)+(x.kind==="in"?x.bags:-x.bags)});
+   const log=[];Object.keys(by).forEach(n=>{const r=Math.round(by[n]*100)/100;if(r>0)log.push({id:uid(),kind:"in",date:todayISO(),name:n,bags:r,note:"আগের ব্যাচ থেকে বাকি",carry:true})});
+   to.stock={log:log};return log.length}catch(e){return 0}
+ };
  const kg=()=>+state.feedBagKg>0?+state.feedBagKg:50;
  function draw(){
   const R=calc(),L=S().log.slice().sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
