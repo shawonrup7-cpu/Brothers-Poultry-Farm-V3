@@ -2592,7 +2592,7 @@ window.renderFarmDoc=function(){
   '<div class="fdoc-n">বয়স '+bn(r.age)+' দিন • রোস জাত, সিপি ফিডের স্ট্যান্ডার্ড ধরে হিসাব। এটা আগাম ইশারা, নিশ্চিত রোগ নির্ণয় নয়। ২৪ ঘণ্টায় না কমলে ডাক্তার দেখান।</div></div>';
 };
 {const _r=window.render;window.render=function(){let r=_r.apply(this,arguments);try{renderFarmDoc()}catch(e){console.error(e)}return r}}
-window.APP_VERSION="v145";
+window.APP_VERSION="v146";
 (function(){const d=document.getElementById("dashboard");if(d&&!document.getElementById("appVer")){const e=document.createElement("div");e.id="appVer";e.style.cssText="text-align:center;font-size:11px;color:#6f8794;margin:22px 0 8px";e.innerHTML='ব্রাদার্স পোল্ট্রি ফার্ম • সংস্করণ '+window.APP_VERSION+'<br><button type="button" id="appUpd" style="margin-top:8px;border:1px solid #ffffff30;background:#ffffff10;color:#cfe9dc;border-radius:10px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer">🔄 নতুন সংস্করণ লোড (ডেটা থাকবে)</button>';d.appendChild(e);
  document.getElementById("appUpd").onclick=async function(){try{this.textContent="⏳ আপডেট হচ্ছে...";if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(_){}location.reload()}}})();
 /* কোনো কোড-ত্রুটি হলে আর চুপচাপ ব্যর্থ নয় — পর্দায় দেখাবে */
@@ -3662,7 +3662,7 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
  window.stockCarryTo=function(from,to){
   /* আগের ব্যাচে যে ফিড বাকি আছে সেটা নতুন ব্যাচে শুরুর স্টক হয়; না থাকলে ০ */
   try{const by={};((from&&from.stock&&from.stock.log)||[]).forEach(x=>{const n=x.name||"ফিড";by[n]=(by[n]||0)+(x.kind==="in"?x.bags:-x.bags)});
-   const log=[];Object.keys(by).forEach(n=>{const r=Math.round(by[n]*100)/100;if(r>0)log.push({id:uid(),kind:"in",date:todayISO(),name:n,bags:r,note:"আগের ব্যাচ থেকে বাকি",carry:true})});
+   const log=[];Object.keys(by).forEach(n=>{const r=Math.round(by[n]*100)/100;if(r>0)log.push({id:uid(),kind:"in",date:todayISO(),name:n,bags:r,note:((from&&from.name)||"আগের ব্যাচ")+" থেকে অবশিষ্ট",carry:true})});
    to.stock={log:log};return log.length}catch(e){return 0}
  };
  const kg=()=>+state.feedBagKg>0?+state.feedBagKg:50;
@@ -3678,9 +3678,15 @@ window.farmEditToggle=function(){const pg=document.getElementById("farm");pg.cla
   '<div class="chips">'+NAMES.map(n=>'<button type="button" class="chip'+(n===SEL?" sel":"")+'" onclick="skPick(\''+n+'\')">'+n+'</button>').join("")+'</div>'+
   '<label style="display:block;margin-top:8px">নোট <span style="opacity:.6">(ঐচ্ছিক)</span><input id="skNote" placeholder="'+(KIND==="in"?"যেমন: কোম্পানি / গাড়ি":"যেমন: কাকে দিলাম / কোন শেডে")+'"></label>'+
   '<div class="sk-pv" id="skPv"></div><button class="add" type="button" onclick="skAdd()">'+(KIND==="in"?"✅ স্টকে যোগ করুন":"✅ নেওয়া সংরক্ষণ করুন")+'</button></div>'+
-  '<div class="sk-h">🧾 আসা ও নেওয়ার তালিকা</div>'+(L.length?'<div class="sk-2">'+["in","out"].map(k=>{const A=L.filter(x=>x.kind===k),T=A.reduce((s,x)=>s+(+x.bags||0),0);return '<div class="sk-c '+k+'"><div class="sk-ch">'+(k==="in"?"➕ আসলো":"➖ নিলাম")+'<small>মোট '+bn(fmt(T,1))+' বস্তা</small></div>'+(A.length?A.map(x=>'<div class="sk-ci"><div class="t"><b>'+bn(fmt(x.bags,1))+' বস্তা</b><button class="sk-x" type="button" onclick="skDel(\''+x.id+'\')">✕</button></div><div class="n">'+esc(x.name)+'</div><small>📅 '+fd(x.date)+(x.note?'<br>'+esc(x.note):'')+'</small></div>').join(""):'<div class="sk-em">কিছু নেই</div>')+'</div>'}).join("")+'</div>':'<div class="sk-by"><div class="sk-em">এখনও কিছু নেই</div></div>')+'</div>';
+  (L.some(x=>!x.carry)?'<button type="button" class="add" style="margin:0 0 4px;background:linear-gradient(135deg,#6366f1,#4338ca)" onclick="skClean()">🧹 পুরোনো হিসাব মুছে শুধু অবশিষ্ট রাখুন</button>':'')+'<div class="sk-h">🧾 আসা ও নেওয়ার তালিকা</div>'+(L.length?'<div class="sk-2">'+["in","out"].map(k=>{const A=L.filter(x=>x.kind===k),T=A.reduce((s,x)=>s+(+x.bags||0),0);return '<div class="sk-c '+k+'"><div class="sk-ch">'+(k==="in"?"➕ আসলো":"➖ নিলাম")+'<small>মোট '+bn(fmt(T,1))+' বস্তা</small></div>'+(A.length?A.map(x=>'<div class="sk-ci"><div class="t"><b>'+bn(fmt(x.bags,1))+' বস্তা</b><button class="sk-x" type="button" onclick="skDel(\''+x.id+'\')">✕</button></div><div class="n">'+esc(x.name)+'</div><small>📅 '+fd(x.date)+(x.note?'<br>'+esc(x.note):'')+'</small></div>').join(""):'<div class="sk-em">কিছু নেই</div>')+'</div>'}).join("")+'</div>':'<div class="sk-by"><div class="sk-em">এখনও কিছু নেই</div></div>')+'</div>';
   skPv();
  }
+ window.skClean=async function(){
+  const cur=S().log,by={};cur.forEach(x=>{const n=x.name||"ফিড";by[n]=(by[n]||0)+(x.kind==="in"?x.bags:-x.bags)});
+  if(!await askConfirm("এই ব্যাচের স্টকের সব আসা-নেওয়ার পুরোনো হিসাব মুছে যাবে। শুধু এখন যা অবশিষ্ট আছে সেটুকু থাকবে। মুছবেন?"))return;
+  const log=[];Object.keys(by).forEach(n=>{const r=Math.round(by[n]*100)/100;if(r>0)log.push({id:uid(),kind:"in",date:todayISO(),name:n,bags:r,note:(state.name||"এই ব্যাচ")+" থেকে অবশিষ্ট",carry:true})});
+  state.stock={log:log};save();showToast("✅ পুরোনো হিসাব মুছে অবশিষ্ট রাখা হয়েছে");draw();
+ };
  window.skKind=function(k){KIND=k;draw()};
  window.skPick=function(n){SEL=n;const i=el("skName");if(i)i.value=n;draw()};
  window.skPv=function(){
